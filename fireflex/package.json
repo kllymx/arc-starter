@@ -1,0 +1,36 @@
+{
+  "name": "fireflex",
+  "version": "1.0.0",
+  "description": "A live side-by-side comparison demo — Firecrawl vs a direct-fetch / native-web-search baseline, with real measured deltas.",
+  "type": "module",
+  "bin": {
+    "fireflex": "./bin/fireflex.js"
+  },
+  "main": "bin/fireflex.js",
+  "scripts": {
+    "start": "node ./bin/fireflex.js",
+    "check": "node --check ./bin/fireflex.js && node --check ./lib/model.js && node --check ./lib/render.js && node --check ./lib/firecrawl-live.js && node --check ./lib/competitors.js && node --check ./lib/util.js"
+  },
+  "keywords": [
+    "firecrawl",
+    "cli",
+    "benchmark",
+    "web-search",
+    "apify",
+    "sales"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "blessed": "^0.1.81",
+    "boxen": "^8.0.1",
+    "chalk": "^5.6.2",
+    "cli-table3": "^0.6.5",
+    "figlet": "^1.11.0",
+    "firecrawl": "^4.28.3",
+    "gradient-string": "^3.0.0",
+    "strip-ansi": "^7.2.0",
+    "wrap-ansi": "^10.0.0",
+    "yargs": "^18.0.0"
+  }
+}
