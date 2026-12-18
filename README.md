@@ -17,6 +17,35 @@ It works for both technical and non-technical founders, in Claude Code (terminal
 IDE, or the Code tab of the Claude desktop app), Cursor, and Codex. Cowork in the
 desktop app can read it and add notes too.
 
+<p align="center">
+  <img src="guides/assets/arc-demo.gif" alt="A founder tells ARC about a new farmers market stall. After the session, ARC has filed it in the wiki, and a new session answers questions about it without being told again." width="720" />
+</p>
+
+---
+
+## Start in two minutes (Claude desktop app)
+
+You need the Claude desktop app and a paid Claude plan (Pro, Max, Ultra, Team, or
+Enterprise). [Download the app here](https://code.claude.com/docs/en/desktop-quickstart).
+
+1. **Get ARC.** At the top of this page, click the green **Code** button, then
+   **Download ZIP**. Unzip it and keep the folder (`arc-starter-main`) somewhere
+   permanent, such as Documents. Rename it if you like.
+2. **Open the Code tab.** Open the Claude app, sign in, and click **Code** at the top
+   of the sidebar.
+3. **Choose the folder.** In the row under the prompt box, click the first control and
+   pick the top entry under **Local**. Click the folder control next to it, choose
+   **Open folder…**, and select your ARC folder. If you see a **Worktree** switch,
+   leave it off. Set the permission mode in the same row to **Accept edits**, so ARC
+   can write your notes without asking each time.
+4. **Say "let's set up".** If Claude asks whether to trust the folder, say yes. That's
+   what lets ARC load and save your notes automatically. ARC installs its capture
+   (about 30 seconds), then interviews you about your business.
+
+From then on, every session in this folder starts with what ARC knows and saves what
+you decide. Using the terminal, VS Code, Cursor, or Codex instead? See
+[Getting started](#getting-started).
+
 ---
 
 ## The idea in one minute
@@ -257,4 +286,4 @@ brain.
 
 ---
 
-*ARC by Arcane Intelligence. Proprietary — provided to workshop participants only.*
+*ARC by [Arcane Intelligence](https://www.arcaneintelligence.io). MIT licensed.*
