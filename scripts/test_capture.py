@@ -174,11 +174,13 @@ def test_claude_calls_run_isolated_and_raise_on_errors() -> None:
 
     seen: list = []
 
-    def fake_query(messages):
+    def fake_query(messages, then_raise: Exception | None = None):
         async def _gen(prompt, options):
             seen.append(options)
             for message in messages:
                 yield message
+            if then_raise:
+                raise then_raise
         return _gen
 
     ok = [AssistantMessage(content=[TextBlock(text="Summary")], model="claude-sonnet-5-5"),
@@ -202,6 +204,13 @@ def test_claude_calls_run_isolated_and_raise_on_errors() -> None:
             assert_true("authentication_failed" in str(e), "the error is named")
         else:
             raise AssertionError("an error message must raise, not become the summary")
+
+    # The SDK itself raises once the stream ends; the error message still wins.
+    with patch.object(claude_agent_sdk, "query", fake_query(failed, RuntimeError("exit code 1"))):
+        try:
+            asyncio.run(config._claude_summarize("ctx", "", "sonnet"))
+        except RuntimeError as e:
+            assert_true("authentication_failed" in str(e), f"the real cause is kept: {e}")
 
     from scripts import compile as compile_mod
 
