@@ -1,0 +1,17 @@
+{
+  "name": "arc-starter",
+  "owner": {
+    "name": "Max Kelly",
+    "url": "https://github.com/kllymx"
+  },
+  "description": "ARC, an agent-maintained company brain for Claude Code, Cowork, and Codex.",
+  "plugins": [
+    {
+      "name": "arc",
+      "source": "./plugins/arc",
+      "description": "Loads your ARC brain at session start, captures and syncs at session end, and adds the arc:* skills.",
+      "category": "productivity",
+      "tags": ["second-brain", "wiki", "knowledge-base"]
+    }
+  ]
+}

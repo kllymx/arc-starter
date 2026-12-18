@@ -1,0 +1,47 @@
+{
+  "name": "arc",
+  "displayName": "ARC",
+  "version": "0.1.0",
+  "description": "An agent-maintained company brain: loads your wiki at session start, captures and syncs at session end, and adds capture, query, sync, and migrate skills.",
+  "author": {
+    "name": "Max Kelly",
+    "url": "https://github.com/kllymx"
+  },
+  "homepage": "https://github.com/kllymx/arc-starter",
+  "repository": "https://github.com/kllymx/arc-starter",
+  "keywords": [
+    "second-brain",
+    "wiki",
+    "knowledge-base",
+    "founders",
+    "company-brain"
+  ],
+  "network": {
+    "hosts": [
+      "github.com",
+      "api.anthropic.com",
+      "api.openai.com",
+      "pypi.org",
+      "files.pythonhosted.org"
+    ]
+  },
+  "userConfig": {
+    "brain_dir": {
+      "type": "directory",
+      "title": "ARC brain folder",
+      "description": "Optional. Your brain folder, for sessions that start outside it (for example in a code repository) and for skills like arc:capture. Sessions inside a brain folder always use that folder.",
+      "required": false
+    },
+    "outside_brain": {
+      "type": "string",
+      "title": "Sessions outside the brain folder",
+      "description": "What the plugin's hooks do when a session starts outside any brain folder and a brain folder is set above: off (nothing), context (load the brain's context), or context-and-capture (also capture the session into the brain).",
+      "options": [
+        "off",
+        "context",
+        "context-and-capture"
+      ],
+      "default": "off"
+    }
+  }
+}

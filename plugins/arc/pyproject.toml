@@ -1,0 +1,16 @@
+[project]
+name = "arc-plugin"
+version = "0.1.0"
+description = "Python dependencies for the ARC plugin's capture and wiki scripts"
+requires-python = ">=3.12"
+dependencies = [
+    "claude-agent-sdk>=0.1.29",
+    "openai>=1.30.0",
+    "python-dotenv>=1.0.0",
+    "tzdata>=2024.1",
+]
+
+# The plugin's scripts run from the plugin folder; nothing is built or installed
+# from it. uv only installs the locked dependencies into the plugin data folder.
+[tool.uv]
+package = false

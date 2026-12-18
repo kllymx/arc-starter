@@ -1,0 +1,51 @@
+{
+  "description": "ARC: pull and load the brain at session start, capture and sync it at session end",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/arc-hook.sh\" session-start",
+            "timeout": 45,
+            "statusMessage": "Syncing and loading ARC context"
+          }
+        ]
+      },
+      {
+        "matcher": "clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/arc-hook.sh\" session-start",
+            "timeout": 15,
+            "statusMessage": "Loading ARC context"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/arc-hook.sh\" pre-compact",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/arc-hook.sh\" session-end",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}
