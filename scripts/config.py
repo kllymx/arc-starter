@@ -364,27 +364,35 @@ async def _claude_summarize(text: str, system_prompt: str, model: str) -> str:
         query,
     )
 
-    messages = []
-    async for msg in query(
-        prompt=f"{system_prompt}\n\n---\n\n{text}",
-        options=ClaudeAgentOptions(
-            model=model,
-            tools=[],
-            max_turns=1,
-            cwd=tempfile.gettempdir(),
-            extra_args=dict(CLAUDE_ISOLATION_ARGS),
-        ),
-    ):
-        if isinstance(msg, AssistantMessage):
-            texts = [b.text for b in msg.content if isinstance(b, TextBlock)]
-            # A failed call (expired login, retired model) comes back as an
-            # assistant message carrying an error. Raise, so the caller logs a
-            # failure instead of saving the error text as a summary.
-            if getattr(msg, "error", None):
-                raise RuntimeError(f"{msg.error}: {' '.join(texts)[:300]}")
-            messages.extend(texts)
-        elif isinstance(msg, ResultMessage) and msg.is_error:
-            raise RuntimeError(str(msg.result or msg.subtype)[:300])
+    messages: list[str] = []
+    error = ""
+    try:
+        async for msg in query(
+            prompt=f"{system_prompt}\n\n---\n\n{text}",
+            options=ClaudeAgentOptions(
+                model=model,
+                tools=[],
+                max_turns=1,
+                cwd=tempfile.gettempdir(),
+                extra_args=dict(CLAUDE_ISOLATION_ARGS),
+            ),
+        ):
+            if isinstance(msg, AssistantMessage):
+                texts = [b.text for b in msg.content if isinstance(b, TextBlock)]
+                # A failed call (expired login, retired model) comes back as an
+                # assistant message carrying an error. It must fail the capture,
+                # never be saved as a summary.
+                if getattr(msg, "error", None):
+                    error = error or f"{msg.error}: {' '.join(texts)[:300]}"
+                    continue
+                messages.extend(texts)
+            elif isinstance(msg, ResultMessage) and msg.is_error:
+                error = error or str(msg.result or msg.subtype)[:300]
+    except Exception:
+        if not error:
+            raise
+    if error:
+        raise RuntimeError(error)
     return "\n".join(messages)
 
 
