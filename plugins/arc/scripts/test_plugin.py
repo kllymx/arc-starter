@@ -256,6 +256,7 @@ class Migration(Base):
         settings = json.loads((brain / ".claude" / "settings.json").read_text())
         self.assertNotIn("hooks", settings)
         self.assertTrue(settings["enabledPlugins"]["arc@arc-starter"])
+        self.assertTrue(settings["extraKnownMarketplaces"]["arc-starter"]["autoUpdate"])
         self.assertIn("### My working style", (brain / "CLAUDE.md").read_text())
         self.assertFalse(arc_brain.has_legacy_framework(brain))
 

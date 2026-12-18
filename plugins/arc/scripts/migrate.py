@@ -188,7 +188,10 @@ def rewrite_claude_settings(brain: Path, marketplace: dict) -> None:
         data["hooks"] = hooks
     else:
         data.pop("hooks", None)
-    data.setdefault("extraKnownMarketplaces", {})["arc-starter"] = {"source": marketplace}
+    data.setdefault("extraKnownMarketplaces", {})["arc-starter"] = {
+        "source": marketplace,
+        "autoUpdate": True,
+    }
     data.setdefault("enabledPlugins", {})[PLUGIN_ID] = True
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
