@@ -1,0 +1,78 @@
+# Files the public arc-starter template may contain.
+#
+# .github/scripts/check_template_purity.py fails CI when a tracked file matches
+# no line here, or matches a "!" line. Edit this file on purpose, in the same
+# pull request, when the template's structure changes (a new top-level folder, a
+# new kind of file). Personal copies of ARC never run this check.
+#
+# Syntax: one glob per line. "*" stays inside one folder, "**" crosses folders.
+# A line starting with "!" forbids matching paths even if a line above allows
+# them. Blank lines and "#" comments are ignored.
+#
+# The brain folders (context/, daily/, imports/, wiki/, private/) are also
+# content-checked by the script: the template ships them as empty placeholders.
+
+# --- Harness and repo config ---
+.claude/settings.json
+.claude/agents/*.md
+.claude/skills/**
+.codex/config.toml
+.codex/hooks.json
+.codex/agents/*.toml
+.codex/skills/**
+.github/**
+.obsidian/app.json
+.gitattributes
+.gitignore
+
+# --- Top-level docs and setup ---
+AGENTS.md
+CLAUDE.md
+CHANGELOG.md
+README.md
+SHARING.md
+arc-system.png
+pyproject.toml
+uv.lock
+setup.sh
+setup.ps1
+
+# --- Framework code and guides ---
+arc_starter/*.py
+hooks/*.sh
+hooks/*.py
+scripts/**
+extensions/active/.gitkeep
+extensions/active/*.md
+extensions/*.example.json
+guides/**
+
+# --- Brain folders: the template ships placeholders only ---
+context/memory.md
+context/overview.md
+context/setup-status.md
+context/sharing.md
+context/workspace.md
+daily/.gitkeep
+imports/.gitkeep
+wiki/index.md
+wiki/log.md
+wiki/concepts/.gitkeep
+wiki/connections/.gitkeep
+wiki/mocs/.gitkeep
+wiki/mocs/_TEMPLATE.md
+wiki/qa/.gitkeep
+
+# --- Never, even inside an allowed folder ---
+!**/.env
+!**/.env.*
+!**/.DS_Store
+!scripts/*.log
+!scripts/*.lock
+!scripts/state.json
+!scripts/health.json
+!scripts/last-flush.json
+!scripts/session-flush-*.md
+!scripts/flush-context-*.md
+!.claude/last-sync.log
+!.claude/settings.local.json
