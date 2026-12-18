@@ -100,6 +100,9 @@ git diff --cached --name-only 2>/dev/null | grep -E '(^|/)\.env(\.[^/]*)?$' | gr
     git reset -q -- "$secret" >>"$LOG" 2>&1
     echo "[arc] left $secret out of the commit (secrets never go in git). Add it to .gitignore." >>"$LOG" 2>&1
   done
+# ARC's local health record (scripts/health.py) is per-computer state. An update
+# can deliver it before /update-starter has appended its .gitignore rule.
+git reset -q -- scripts/health.json >>"$LOG" 2>&1
 git commit -m "arc: $(date -u +%Y-%m-%d-%H%M)" >>"$LOG" 2>&1 || true
 
 if [ "$COMPANY" -eq 1 ] && [ "$STRATEGY" = "pr" ] \

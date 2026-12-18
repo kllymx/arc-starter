@@ -29,6 +29,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from scripts import health  # noqa: E402
 from scripts.config import (  # noqa: E402
     CLAUDE_ISOLATION_ARGS,
     daily_log_key,
@@ -216,6 +217,7 @@ tags: [comma-separated]
 """
 
     cost = 0.0
+    failure = ""
     logging.info("Compiling %s...", log_path.name)
 
     try:
@@ -237,9 +239,16 @@ tags: [comma-separated]
             elif isinstance(message, ResultMessage):
                 cost = message.total_cost_usd or 0.0
                 logging.info("Compilation cost: $%.4f", cost)
+                if message.is_error:
+                    failure = str(message.result or message.subtype)[:300]
     except Exception as e:
         import traceback
         logging.error("Compile error: %s\n%s", e, traceback.format_exc())
+        health.record("compile", "error", f"{log_path.name}: {failure or e}")
+        return 0.0
+    if failure:
+        logging.error("Compile error: %s", failure)
+        health.record("compile", "error", f"{log_path.name}: {failure}")
         return 0.0
 
     # Update state
@@ -253,6 +262,7 @@ tags: [comma-separated]
     save_state(state)
 
     logging.info("Compiled %s successfully.", log_path.name)
+    health.record("compile", "ok")
     return cost
 
 
@@ -350,6 +360,7 @@ def run(args: argparse.Namespace) -> None:
 
     try:
         logging.info("Compiling %d daily log(s)...", len(to_compile))
+        health.record("compile", "started")
 
         total_cost = 0.0
         for i, log_path in enumerate(to_compile, 1):

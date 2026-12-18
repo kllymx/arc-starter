@@ -220,7 +220,8 @@ def test_claude_calls_run_isolated_and_raise_on_errors() -> None:
         log = Path(tmp) / "2026-12-18.md"
         log.write_text("# Daily Log\n")
         with patch.object(claude_agent_sdk, "query", fake_query(done)), \
-                patch.object(compile_mod, "STATE_FILE", Path(tmp) / "state.json"):
+                patch.object(compile_mod, "STATE_FILE", Path(tmp) / "state.json"), \
+                patch.object(compile_mod.health, "HEALTH_FILE", Path(tmp) / "health.json"):
             asyncio.run(compile_mod.compile_daily_log(log, {}))
     assert_true("safe-mode" in seen[-1].extra_args, "compile runs isolated too")
 

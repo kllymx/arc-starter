@@ -160,6 +160,7 @@ version. ARC understands both.
 |---|---|---|
 | `/update-starter` | "update arc-starter" | Pulls the latest framework from the template; never touches your notes |
 | `/nightly-sync` | "set up a nightly sync" | Daily compile + sync from a scheduled task in the desktop app's Code tab |
+| `/doctor` | "check ARC" | Checks that capture, sync, and privacy are working, and offers fixes |
 
 **Sharing with a team (company mode)**
 
@@ -210,7 +211,8 @@ You don't need this to use ARC, but if you're curious:
   from the public arc-starter template through a fetch-only `upstream` remote, and
   ARC's hooks never push to the template.
 
-Want to check the workspace is healthy? Run `uv run python scripts/smoke_test.py`.
+Want to check that ARC is healthy? Say **"check ARC"** (`/doctor`). If capture or sync
+stops working, ARC also tells you at the start of your next session.
 
 ---
 

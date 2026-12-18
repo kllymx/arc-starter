@@ -26,6 +26,11 @@ try:
 except Exception:  # pragma: no cover — never block session start on this
     build_sync_status = lambda: ""  # noqa: E731
 
+try:
+    from scripts import health
+except Exception:  # pragma: no cover - never block session start on this
+    health = None
+
 
 def main() -> None:
     """Assemble and output session context."""
@@ -39,6 +44,17 @@ def main() -> None:
         sync = ""
     if sync:
         combined = f"{combined}\n\n---\n\n{sync}" if combined else sync
+
+    # Health notice (capture or compile failing, or nothing captured lately):
+    # reads one small local file, so it costs nothing and can't block.
+    if health is not None:
+        try:
+            notice = health.notice()
+            health.record("session_start", "ran")
+        except Exception:
+            notice = ""
+        if notice:
+            combined = f"{combined}\n\n---\n\n{notice}" if combined else notice
 
     if not combined:
         return

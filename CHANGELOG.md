@@ -7,6 +7,39 @@ the safe-update contract.
 
 ---
 
+## [2026-12-18] Is ARC healthy? `/doctor` and a session-start notice
+
+Capture once failed silently for six months (a retired model ID) and nobody noticed.
+Now ARC says so.
+
+### Added
+
+- **`/doctor`** ("check ARC"; `scripts/doctor.py`, Claude and Codex skills). It checks:
+  - the hook wiring, `uv`, and when the hooks last ran;
+  - whether Claude Code and Codex trust the folder;
+  - the last successful capture and compile, and recent failures;
+  - whether the capture model answers (one tiny call; a dated model ID is a warning);
+  - sync (branch, unpushed commits, the PR in company mode);
+  - that `origin` is private and not the template;
+  - that `.env` is gitignored and untracked;
+  - whether the template has newer updates.
+
+  It offers fixes and asks before changing anything. Use `--offline` to skip the
+  network and `--json` for scripts.
+- **Health record.** The hooks, capture, and compile write their last result to
+  `scripts/health.json` (local, gitignored).
+- **Session-start notice.** When capture or compile failed recently, a capture never
+  finished, or nothing has been captured for 7 days while ARC was in use, SessionStart
+  adds a short "ARC health" note and the agent offers `/doctor`. It reads one small
+  local file, so it adds no noticeable time to session start.
+
+### Fixed
+
+- A compile that ended with an error result (for example a login error) was recorded
+  as compiled, so that daily log was never retried. It now counts as a failure.
+
+---
+
 ## [2026-12-18] Capture reads the conversation, not the instructions
 
 Found in a live test with Claude Code 2.1.346 and Codex 0.177.4.
