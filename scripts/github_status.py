@@ -15,10 +15,11 @@ explicit actions handle that safely (local git config only, no network):
 
     --template-remote          print the remote to fetch framework updates from,
                                adding a fetch-only `upstream` if none exists
-    --prepare-company-remote   free the `origin` name before creating the
-                               company repo: a template origin becomes
-                               `upstream` (fetch-only), so /update-starter keeps
-                               working and nothing can be pushed to the template
+    --free-origin              free the `origin` name before creating your own
+                               private repo (personal backup or company brain):
+                               a template origin becomes `upstream`
+                               (fetch-only), so /update-starter keeps working
+                               and nothing can be pushed to the template
     --snapshot-main            replace local `main` with a single commit of the
                                current shareable tree, so the company repo never
                                receives personal-mode history; the old history
@@ -216,10 +217,10 @@ def _template_lines(status: dict) -> list[str]:
     if status.get("origin_is_template"):
         lines.append(
             f"- `origin` is the public template {status.get('template_repo')} (read-only "
-            "for you). Before creating the company repo, run "
-            "`uv run python scripts/github_status.py --prepare-company-remote`: it "
-            "keeps the template as a fetch-only `upstream` for /update-starter and "
-            "frees the `origin` name. Never push the brain to the template."
+            "for you). Before creating your own private repo, run "
+            "`uv run python scripts/github_status.py --free-origin`: it keeps the "
+            "template as a fetch-only `upstream` for /update-starter and frees the "
+            "`origin` name. Never push the brain to the template."
         )
     elif template:
         disabled = "yes" if status.get("template_push_disabled") else "no"
@@ -317,8 +318,8 @@ def ensure_template_remote() -> dict:
     return {"ok": True, "remote": name, "actions": actions}
 
 
-def prepare_company_remote(rename_origin_to: str | None = None) -> dict:
-    """Free the `origin` name for the new private company repo.
+def free_origin(rename_origin_to: str | None = None) -> dict:
+    """Free the `origin` name for a new private repo (personal or company).
 
     - origin is the template: rename it to `upstream` (or drop it when an
       `upstream` template remote already exists).
@@ -472,12 +473,12 @@ def main() -> int:
             print(result["remote"])
             return 0
         return _print_result(result, as_json)
-    if "--prepare-company-remote" in args:
+    if "--free-origin" in args:
         rename_to = None
         if "--rename-origin-to" in args:
             idx = args.index("--rename-origin-to")
             rename_to = args[idx + 1] if idx + 1 < len(args) else None
-        return _print_result(prepare_company_remote(rename_to), as_json)
+        return _print_result(free_origin(rename_to), as_json)
     if "--snapshot-main" in args:
         return _print_result(snapshot_main(), as_json)
 
