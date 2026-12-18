@@ -1,32 +1,56 @@
 #!/usr/bin/env bash
 # ARC git auto-pull hook (session start)
 #
-# Quietly pulls main from origin if everything looks safe.
-# Exits 0 silently in any failure case — never blocks the session.
+# Quietly brings the current branch up to date if everything looks safe.
+# Exits 0 silently in any failure case and never blocks the session.
 #
 # Skipped if:
-#   - this isn't a git repo
-#   - there's no origin remote
-#   - the working tree is dirty (don't risk founder's WIP)
+#   - this isn't a git repo, or there's no origin remote
+#   - origin is the public arc-starter template (framework updates arrive
+#     through /update-starter, which never touches your wiki; a silent rebase
+#     onto the template could conflict with your own edits)
+#   - the working tree is dirty (don't risk the founder's work in progress)
+#   - HEAD is detached
 #   - any git command fails (auth, network, etc.)
+#
+# Never leaves the repo mid-rebase: a pull that conflicts is aborted, your
+# branch stays exactly as it was, and /sync reconciles under supervision.
 
 set +e
 
-PROJECT_DIR="${CLAUDE_PROJECT_DIR:-${CODEX_PROJECT_DIR:-$PWD}}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
+PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$(dirname "$SCRIPT_DIR")}"
 cd "$PROJECT_DIR" 2>/dev/null || exit 0
 
 # Not a git repo? skip silently
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 
 # No origin remote? skip silently (founder hasn't connected GitHub)
-git remote get-url origin >/dev/null 2>&1 || exit 0
+ORIGIN_URL="$(git remote get-url origin 2>/dev/null)"
+[ -n "$ORIGIN_URL" ] || exit 0
 
 LOG_DIR="$PROJECT_DIR/.claude"
 mkdir -p "$LOG_DIR" 2>/dev/null
+LOG="$LOG_DIR/last-sync.log"
 
-# Company mode? Only FETCH the shared main — never auto-rebase here. A silent
-# rebase that hits a conflict would leave the repo mid-rebase at session start.
-# The SessionStart reminder tells the founder, and /sync does the integrate +
+# True if the URL is the public arc-starter template. Python config is the
+# single source of truth; grep is the fallback when python3 can't run.
+arc_is_template() {
+  python3 "$PROJECT_DIR/scripts/config_get.py" is-template "$1" >/dev/null 2>&1
+  case "$?" in
+    0) return 0 ;;
+    1) return 1 ;;
+  esac
+  printf '%s' "$1" | grep -qiE 'github\.com[:/]+kllymx/arc-starter(\.git)?/*$'
+}
+
+if arc_is_template "$ORIGIN_URL"; then
+  echo "--- $(date -u +%Y-%m-%dT%H:%M:%SZ) git-pull.sh: origin is the public arc-starter template; not auto-pulling (use /update-starter) ---" >>"$LOG" 2>&1
+  exit 0
+fi
+
+# Company mode? Only FETCH the shared main and never auto-rebase here. The
+# SessionStart reminder tells the founder, and /sync does the integrate +
 # LLM-assisted /reconcile under human supervision.
 # Resolve mode via the Python config (single source of truth), grep fallback.
 MODE="$(python3 "$PROJECT_DIR/scripts/config_get.py" mode 2>/dev/null)"
@@ -35,20 +59,26 @@ if [ -z "$MODE" ] && grep -Eqi '^\s*-?\s*Mode:\s*company\b' \
   MODE="company"
 fi
 if [ "$MODE" = "company" ]; then
-  git fetch origin main >>"$LOG_DIR/last-sync.log" 2>&1 || \
-    git fetch origin master >>"$LOG_DIR/last-sync.log" 2>&1 || true
+  git fetch origin main >>"$LOG" 2>&1 || \
+    git fetch origin master >>"$LOG" 2>&1 || true
   exit 0
 fi
 
 # Personal mode: safe to fast-forward the current branch.
-# Working tree dirty? skip — don't risk in-progress work.
+# Working tree dirty? skip and don't risk in-progress work.
 if [ -n "$(git status --porcelain 2>/dev/null)" ]; then
   exit 0
 fi
 
-DEFAULT_BRANCH="$(git symbolic-ref --short HEAD 2>/dev/null || echo main)"
+BRANCH="$(git symbolic-ref --short HEAD 2>/dev/null)"
+[ -n "$BRANCH" ] || exit 0
 
-git pull --rebase --autostash origin "$DEFAULT_BRANCH" \
-  >>"$LOG_DIR/last-sync.log" 2>&1 || true
+if ! git pull --rebase --autostash origin "$BRANCH" >>"$LOG" 2>&1; then
+  if [ -d "$(git rev-parse --git-path rebase-merge 2>/dev/null)" ] || \
+     [ -d "$(git rev-parse --git-path rebase-apply 2>/dev/null)" ]; then
+    git rebase --abort >>"$LOG" 2>&1
+    echo "[arc] pull of '$BRANCH' conflicted; rebase aborted, branch left as it was. Run /sync to reconcile." >>"$LOG" 2>&1
+  fi
+fi
 
 exit 0

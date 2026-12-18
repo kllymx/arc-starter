@@ -54,6 +54,18 @@ def save_flush_state(state: dict) -> None:
     STATE_FILE.write_text(json.dumps(state), encoding="utf-8")
 
 
+def _default_daily_dir() -> Path:
+    """Mode-aware daily folder (private/daily/ in company mode), via config."""
+    try:
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from scripts.config import get_daily_dir
+
+        return get_daily_dir()
+    except Exception:  # never lose a capture over a config read
+        return DAILY_DIR
+
+
 def append_to_daily_log(
     content: str,
     section: str = "Session",
@@ -62,7 +74,7 @@ def append_to_daily_log(
     daily_dir: Path | None = None,
 ) -> None:
     """Append content to today's daily log with a provenance footer."""
-    target_dir = daily_dir if daily_dir is not None else DAILY_DIR
+    target_dir = daily_dir if daily_dir is not None else _default_daily_dir()
     today = datetime.now(timezone.utc).astimezone()
     log_path = target_dir / f"{today.strftime('%Y-%m-%d')}.md"
 
@@ -177,12 +189,15 @@ def maybe_trigger_compilation(trigger: str = "manual") -> None:
             compile_state = json.loads(state_file.read_text(encoding="utf-8"))
             ingested = compile_state.get("ingested", {})
             compiled_hashes = compile_state.get("compiled_hashes", {})
-            if today_log in ingested or today_log in compiled_hashes:
+            log_path = _default_daily_dir() / today_log
+            from scripts.config import daily_log_key
+
+            key = daily_log_key(log_path)
+            if key in ingested or key in compiled_hashes:
                 from hashlib import sha256
-                log_path = DAILY_DIR / today_log
                 if log_path.exists():
                     current_hash = sha256(log_path.read_bytes()).hexdigest()[:16]
-                    stored_hash = ingested.get(today_log, {}).get("hash", "") or compiled_hashes.get(today_log, "")
+                    stored_hash = ingested.get(key, {}).get("hash", "") or compiled_hashes.get(key, "")
                     if current_hash == stored_hash:
                         return  # log unchanged since last compile
         except (json.JSONDecodeError, OSError):

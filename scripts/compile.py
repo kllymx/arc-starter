@@ -28,7 +28,12 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.config import get_mode  # noqa: E402
+from scripts.config import (  # noqa: E402
+    daily_log_key,
+    get_daily_dir,
+    get_daily_dirs,
+    get_mode,
+)
 
 DAILY_DIR = PROJECT_ROOT / "daily"
 WIKI_DIR = PROJECT_ROOT / "wiki"
@@ -64,9 +69,12 @@ def save_state(state: dict) -> None:
 
 
 def list_daily_logs() -> list[Path]:
-    if not DAILY_DIR.exists():
-        return []
-    return sorted(DAILY_DIR.glob("*.md"))
+    """Shared daily logs, plus the local-only private/daily/ logs in company mode."""
+    logs: list[Path] = []
+    for directory in get_daily_dirs():
+        if directory.exists():
+            logs.extend(sorted(directory.glob("*.md")))
+    return logs
 
 
 def now_iso() -> str:
@@ -189,7 +197,7 @@ tags: [comma-separated]
 ```
 
 ## Rules
-- **NEVER modify files in `daily/` — they are immutable inputs. Only write to `{target_wiki}/`.**
+- **NEVER modify files in `daily/` or `private/daily/` — they are immutable inputs. Only write to `{target_wiki}/`.**
 - Use [[wikilinks]] throughout — every mention of a concept that has its own article should link to it
 - Keep articles atomic — one concept per file
 - File names: kebab-case (e.g., `business-model.md`, `sales-process.md`)
@@ -232,7 +240,7 @@ tags: [comma-separated]
         return 0.0
 
     # Update state
-    rel_path = log_path.name
+    rel_path = daily_log_key(log_path)
     state.setdefault("ingested", {})[rel_path] = {
         "hash": file_hash(log_path),
         "compiled_at": now_iso(),
@@ -260,6 +268,8 @@ def main():
         if not target.is_absolute():
             target = DAILY_DIR / target.name
         if not target.exists():
+            target = get_daily_dir() / Path(args.file).name
+        if not target.exists():
             target = PROJECT_ROOT / args.file
         if not target.exists():
             print(f"Error: {args.file} not found")
@@ -272,7 +282,7 @@ def main():
         else:
             to_compile = []
             for log_path in all_logs:
-                rel = log_path.name
+                rel = daily_log_key(log_path)
                 prev = state.get("ingested", {}).get(rel, {})
                 if not prev or prev.get("hash") != file_hash(log_path):
                     to_compile.append(log_path)

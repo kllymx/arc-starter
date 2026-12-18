@@ -52,7 +52,10 @@ def test_stale_and_orphan_articles_in_draft() -> None:
         daily_dir = Path(tmp) / "daily"
         daily_dir.mkdir()
 
-        stale_date = (date.today() - timedelta(days=90)).isoformat()
+        # Relative to the fixed reference date passed to run_garden below, so the
+        # test doesn't depend on the day it runs.
+        reference = date(2026, 6, 24)
+        stale_date = (reference - timedelta(days=90)).isoformat()
         stale_path = concepts / "stale-topic.md"
         stale_path.write_text(
             f"""---
@@ -109,7 +112,7 @@ See [[stale-topic]] for background.
         linked_before = linked_path.read_text(encoding="utf-8")
 
         paths = GardenPaths(wiki_dir=wiki_dir, daily_dir=daily_dir, wiki_log=wiki_dir / "log.md")
-        output = run_garden(paths, date_str="2099-06-24", today=date(2026, 6, 24))
+        output = run_garden(paths, date_str="2099-06-24", today=reference)
         content = output.read_text(encoding="utf-8")
 
         assert_true(output.name == "garden-2099-06-24.md", "draft should use provided date")

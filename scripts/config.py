@@ -33,6 +33,10 @@ PRIVATE_CONCEPTS_DIR = PRIVATE_WIKI_DIR / "concepts"
 PRIVATE_CONNECTIONS_DIR = PRIVATE_WIKI_DIR / "connections"
 PRIVATE_QA_DIR = PRIVATE_WIKI_DIR / "qa"
 PRIVATE_CONTEXT_DIR = PRIVATE_DIR / "context"
+# Company mode: raw session captures (daily logs) stay local too. A daily log is
+# a distillation of everything said in a session, so in a shared brain it is
+# personal by default, exactly like a new wiki capture. See get_daily_dir().
+PRIVATE_DAILY_DIR = PRIVATE_DIR / "daily"
 
 # Key files
 WIKI_INDEX = WIKI_DIR / "index.md"
@@ -52,9 +56,19 @@ MAX_CONTEXT_CHARS = 20_000  # Max chars to inject at session start
 MAX_TRANSCRIPT_CHARS = 15_000  # Max chars to send for summarization
 MIN_TURNS_FOR_FLUSH = 3  # Minimum conversation turns before flushing
 
-# LLM settings
-CLAUDE_MODEL = "claude-sonnet-4-20250514"
-OPENAI_MODEL = "gpt-4o"
+# LLM settings for background capture (flush). Use model aliases, not dated
+# snapshot IDs: Claude Code resolves `sonnet` to the current Sonnet model, so
+# capture keeps working when an older snapshot retires (a pinned dated ID stops
+# working on its retirement date). Override either one with an env var.
+CLAUDE_MODEL = os.environ.get("ARC_CLAUDE_MODEL", "sonnet")
+OPENAI_MODEL = os.environ.get("ARC_OPENAI_MODEL", "gpt-6-luna")
+
+# The public arc-starter template. Most copies start as a clone of it, so
+# `origin` may point here until the founder adds their own remote. Framework
+# updates come FROM the template (/update-starter); nothing is ever pushed TO it.
+# ARC_TEMPLATE_REPO points this at a fork of the starter, if you maintain one.
+TEMPLATE_REPO = os.environ.get("ARC_TEMPLATE_REPO", "kllymx/arc-starter")
+TEMPLATE_URL = f"https://github.com/{TEMPLATE_REPO}.git"
 CODEX_ENV_VARS = {
     "CODEX_CLI",
     "CODEX_THREAD_ID",
@@ -66,6 +80,18 @@ CODEX_ENV_VARS = {
 def _normalize_environment_label(value: str) -> str:
     normalized = value.strip().lower()
     if normalized in {"claude code", "claude-code", "claude code cli"}:
+        return "claude-code"
+    # The Claude desktop app (its Code tab and Cowork) runs the same Claude
+    # backend, so background capture uses the Claude Agent SDK there too.
+    if normalized in {
+        "claude desktop",
+        "claude desktop app",
+        "claude app",
+        "desktop",
+        "cowork",
+        "claude cowork",
+        "claude code desktop",
+    }:
         return "claude-code"
     if normalized == "cursor":
         return "claude-code"
@@ -170,6 +196,53 @@ def get_sync_strategy() -> str:
     if value in {"pr", "direct"}:
         return value
     return "pr"
+
+
+def get_daily_dir() -> Path:
+    """Where new daily logs (session captures) are written.
+
+    Personal mode: the shared `daily/` folder, as before. Company mode: the
+    local-only `private/daily/`, so one person's raw session notes never reach
+    teammates through the shared repo. Knowledge still reaches the team the
+    reviewed way: compile into `private/wiki/`, then `/promote`.
+    """
+    return PRIVATE_DAILY_DIR if get_mode() == "company" else DAILY_DIR
+
+
+def get_daily_dirs() -> list[Path]:
+    """Every daily-log folder to read from (shared first, then private)."""
+    dirs = [DAILY_DIR]
+    if get_mode() == "company":
+        dirs.append(PRIVATE_DAILY_DIR)
+    return dirs
+
+
+def daily_log_key(path: Path) -> str:
+    """State key for a daily log. Shared `daily/` logs keep their bare file name
+    (the key older state.json files already use); private logs are prefixed so a
+    shared and a private log for the same date never collide."""
+    try:
+        if path.resolve().parent == PRIVATE_DAILY_DIR.resolve():
+            return f"private/daily/{path.name}"
+    except OSError:
+        pass
+    return path.name
+
+
+def template_repo_from_url(url: str | None) -> str | None:
+    """OWNER/REPO for a github.com remote URL (https, ssh, or scp form)."""
+    if not url:
+        return None
+    match = re.search(
+        r"github\.com[:/]+([^/:\s]+/[^/:\s]+?)(?:\.git)?/*$", url.strip(), re.IGNORECASE
+    )
+    return match.group(1) if match else None
+
+
+def is_template_url(url: str | None) -> bool:
+    """True if `url` points at the public arc-starter template on GitHub."""
+    repo = template_repo_from_url(url)
+    return bool(repo) and repo.lower() == TEMPLATE_REPO.lower()
 
 
 def _read_setting(key: str, *files: Path) -> str | None:
@@ -305,6 +378,6 @@ async def _openai_summarize(text: str, system_prompt: str, model: str) -> str:
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": text},
         ],
-        max_tokens=4096,
+        max_completion_tokens=4096,
     )
     return response.choices[0].message.content
