@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# ARC launcher: run one of the plugin's Python scripts against the current brain
+# with the plugin's locked dependencies.
+#
+#   arc <script.py> [args...]      e.g. arc wiki_query.py "pricing" --k 5
+#   arc --sync                     install or refresh the dependency environment
+#
+# The environment lives in the plugin's persistent data directory, so it
+# survives plugin updates and is never written into the plugin cache or the
+# brain. Skills call this as "${CLAUDE_PLUGIN_ROOT}/scripts/arc".
+
+set -euo pipefail
+
+ROOT="${CLAUDE_PLUGIN_ROOT:-${ARC_PLUGIN_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}}"
+DATA="${CLAUDE_PLUGIN_DATA:-${ARC_PLUGIN_DATA:-${XDG_DATA_HOME:-$HOME/.local/share}/arc-plugin}}"
+mkdir -p "$DATA"
+export UV_PROJECT_ENVIRONMENT="$DATA/venv"
+
+if ! command -v uv >/dev/null 2>&1; then
+  echo "arc: uv is not installed. Install it from https://docs.astral.sh/uv/ and retry." >&2
+  exit 127
+fi
+
+if [ "${1:-}" = "--sync" ]; then
+  uv sync --project "$ROOT" --frozen --quiet
+  shasum -a 256 "$ROOT/uv.lock" 2>/dev/null | cut -d' ' -f1 >"$DATA/uv.lock.sha256" \
+    || sha256sum "$ROOT/uv.lock" | cut -d' ' -f1 >"$DATA/uv.lock.sha256"
+  exit 0
+fi
+
+script="${1:?usage: arc <script.py> [args...]}"
+shift
+exec uv run --project "$ROOT" --frozen --quiet python "$ROOT/scripts/$script" "$@"

@@ -1,0 +1,15 @@
+# Secrets never go in git. The ARC plugin also unstages these before it commits.
+.env
+.env.*
+!.env.example
+
+# Per-person Claude Code settings (permissions you approved on your machine)
+.claude/settings.local.json
+.claude/worktrees/
+
+# Company mode: the local-only private tier (personal notes, raw session logs)
+private/
+
+# OS
+.DS_Store
+Thumbs.db

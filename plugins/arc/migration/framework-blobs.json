@@ -1,0 +1,670 @@
+{
+ "generated_from": "main @ c6ccffbeecfe93faa88b1649bf37c8432a2ad35d",
+ "paths": {
+  ".claude/agents/wiki-adversary.md": [
+   "7a064eceefd4ee634313cd1c37e967372cb7d573"
+  ],
+  ".claude/agents/wiki-reader.md": [
+   "44939a761fc81ee4072a8d803280f5f387f77a8c"
+  ],
+  ".claude/commands/ai-leverage-brief.md": [
+   "e6f9ce937a656dc76ed2f1741a44ba6cecbad172"
+  ],
+  ".claude/commands/audit.md": [
+   "0fdee42a897d29035bb46951945002c7ea58ad7b",
+   "56c36943d9f8f58501c651ea495f15fb254c2e9a",
+   "b8bf0a544f11d811ced42bee6307a40134b934e0",
+   "bba0a3fc8eeed64ce9ec26578ecc450ef3823c6f",
+   "d8b20890234f940785f200c86b2dfa1f87c7b363"
+  ],
+  ".claude/commands/brainstorm.md": [
+   "07e7744e009b506b2430eb62ee4dc0a924d52e81",
+   "2721340e955d2ddaa10fca0053eb3900d2aa3191",
+   "7da9b1863bc739269c62120fae7b71e12a3ba877",
+   "be994d72dcc96a0ac91f48b1841818efc30edfcc",
+   "cf108f383866b7179335c60b39521f0681dc5382"
+  ],
+  ".claude/commands/brief.md": [
+   "5aedaca4515df02a7c595bef4e672dac78f34541"
+  ],
+  ".claude/commands/business-snapshot.md": [
+   "187cd4d46e0c83555968435de627eba04efddd41"
+  ],
+  ".claude/commands/consolidate.md": [
+   "259f296380f2f5fb3829ae635fe5656cef072281",
+   "44efba283dbaca21fb8352f9a696ff4ababdda3a",
+   "49cd2427e667032867166b252fe898449a369318",
+   "61fc905ea318f2349245ef599b9d82e587e34768"
+  ],
+  ".claude/commands/explore.md": [
+   "3e7cf825b4d3b9c63b89daa5673469d2510b8989",
+   "494f3136837c2ce0b3ed67e5a16caae0f5f2f240",
+   "7270af989459a702592b5573bd14c1e35b40ac26",
+   "cfdb4f931ff6da565c2674a642546c447b5ba7c7",
+   "f418743e28bcd8a8cf897610159cce5dfbb5fac4"
+  ],
+  ".claude/commands/first-win.md": [
+   "071c6e8e2d3b73270fd120158b8b465c16e90da7",
+   "782827c535283e6db76c1592d2c95cddb3766266",
+   "e9b48b960f1d7d244ee47972826f9977d4420500",
+   "fb2e371786665e6af1adc2e6ca524b35ea1be7b6"
+  ],
+  ".claude/commands/follow-up.md": [
+   "0a32238a61877aee9b45e499dd362dabe6974bd4"
+  ],
+  ".claude/commands/garden.md": [
+   "dd4c98954d74463cfa83e7222122f038a0484037"
+  ],
+  ".claude/commands/ingest.md": [
+   "8fe6aef554370da25b34578859f18e6b646d8562",
+   "e876b890ca49dc1b5a6d9e5ad3c7104b20b107e9"
+  ],
+  ".claude/commands/join-company.md": [
+   "b3887d53d895b44a7fcf87dfe35268db3bd3d564"
+  ],
+  ".claude/commands/link.md": [
+   "241774e45289fc371c257fb4264e0543e58fe972"
+  ],
+  ".claude/commands/lint.md": [
+   "57e6c0800d43f20e5e0a2bb33db47a45d8375627"
+  ],
+  ".claude/commands/promote.md": [
+   "bae1c06e2f8cca68c765ffab9cb1b1a0c75f06d0"
+  ],
+  ".claude/commands/prototype-system.md": [
+   "6b25317e99c5251ab34e1bbb5a459fd0b87c7624"
+  ],
+  ".claude/commands/reconcile.md": [
+   "b21c553d5f08daa371ea2970fcad2b48b43538ae"
+  ],
+  ".claude/commands/reflect.md": [
+   "036f2d5295284fcb2d9b6b2dcbabd22ddbb49074",
+   "496ca0c2ea6e55e87c4e1064568e565fea433dff",
+   "afd07426fc2d53ba5a55f7151ae1e045b79f388b",
+   "d81fb6b2d52d26b75e8d6c6b759732d4f04e058f"
+  ],
+  ".claude/commands/setup.md": [
+   "1d955d129fa1ad6825413de727a23319d3794a57",
+   "4000177ca1d4b377d98cb9e41eed8470607f75d6",
+   "56a2ada426164fead071265a1e22d1b2fdd7d199",
+   "58c87de1475676eda7b6562beb35680b207ce4c5",
+   "74e46e2353a644b17fdf16269b62092f5bc370a4",
+   "863c3acae7637949da210c42e8b2dcc13245a926",
+   "a022de4c2cbc1c7722d6a382b637e334b241398e",
+   "cc91b71c4f6b610ee6c97caf32a6048882ff0b20",
+   "d2c89ac588ed786b3a9be24718a798c905de8a30",
+   "d51599b98ec9676c56921ee29a1ce2a2a6579970"
+  ],
+  ".claude/commands/skill-audit.md": [
+   "259be7680bd00446c38c658e431205778d7fab83"
+  ],
+  ".claude/commands/sync.md": [
+   "2c480b2a251de466cbcd59733c5eccd38ecc8fe9",
+   "6c18c6f5b45d417f35cbfb9e7e451b7b42db85d6"
+  ],
+  ".claude/commands/triage.md": [
+   "9d485e13b86e8b4b8f2e175365499aad2d747e2a"
+  ],
+  ".claude/commands/update-starter.md": [
+   "330253006d3e2e070d19b151c52b8d4ddf66f0d3",
+   "7823941e0c32a6553240ea22a6130fc4ba29abc3",
+   "af07dc48d1eba4ee8aa0d52621988e1e6da2c459",
+   "fb4a1beffa039b554f602a7b18f4eab9105e6496"
+  ],
+  ".claude/commands/upgrade-to-company.md": [
+   "1d242c78c3c63d66d2b4c25f6c6efaf47a0464cc"
+  ],
+  ".claude/settings.json": [
+   "09efe54b18b1cc8805a5e92218fb90c1182ab5f7",
+   "4bf51fbe5cb60809af00670934582ba3c6c7425d",
+   "733eb083af2c7d48a1ff20795298a67fc7a85979",
+   "8b2bf488f5dcaf3014ecb0f8c916d78741518590",
+   "8e05e4926da8b9a3f99b387a4565f4d15f979762",
+   "b0577801f957294bec867728fb936c95397dda20",
+   "b9e063538718292b8e5cd81b8ce993d9cd7ac767",
+   "ca216346a12d890ce5f927bb823e09397196ddf7"
+  ],
+  ".claude/skills/ai-leverage-brief/SKILL.md": [
+   "10ca88c483f08b085ad9fc4324a63219ca62de84"
+  ],
+  ".claude/skills/audit/SKILL.md": [
+   "5574e58cb5843f33aa1f549f96133ecc5714cd9e"
+  ],
+  ".claude/skills/brainstorm/SKILL.md": [
+   "363b4f3be63b8f843b9fc99eb07b33f8b2b0f214"
+  ],
+  ".claude/skills/brief/SKILL.md": [
+   "518cced764ec257233f1a7be3f58ded3aacd9caf"
+  ],
+  ".claude/skills/business-snapshot/SKILL.md": [
+   "d6aa9aa453b10b38efa81bdd645d0244e7ec1266"
+  ],
+  ".claude/skills/consolidate/SKILL.md": [
+   "bb894a0e337aaa35e495ef38cffbab047d92d757"
+  ],
+  ".claude/skills/explore/SKILL.md": [
+   "940a7a449c0c9eec1d03332510cd59817e608a8f"
+  ],
+  ".claude/skills/first-win/SKILL.md": [
+   "2acf360f25e2ca567d94cf52659046782d0faebb"
+  ],
+  ".claude/skills/follow-up/SKILL.md": [
+   "7697229fdbb3e45185a77d17409f4e4abb82ce1a"
+  ],
+  ".claude/skills/garden/SKILL.md": [
+   "7a3f7b7514bf18fcc818ebf2b6a5e69f95989808"
+  ],
+  ".claude/skills/ingest/SKILL.md": [
+   "04a95f77316068bf60411218ecfa31cd44c38e4b"
+  ],
+  ".claude/skills/join-company/SKILL.md": [
+   "8b887b89c326a2751acfe4efb791fd9948790dcf"
+  ],
+  ".claude/skills/link/SKILL.md": [
+   "6d96c64c652da475d32c662217f6d3c788711d54"
+  ],
+  ".claude/skills/lint/SKILL.md": [
+   "60d6a7f7e480ff2d5c879d8414dce2b347c0f77a"
+  ],
+  ".claude/skills/nightly-sync/SKILL.md": [
+   "c141e8b99da898eb88ef6cebb7709c8a220623d2"
+  ],
+  ".claude/skills/promote/SKILL.md": [
+   "12acb55bb8953f350d9e1ec623e2ec01c853e110"
+  ],
+  ".claude/skills/prototype-system/SKILL.md": [
+   "b9cea327c2de160afa4d7ffa798af65e734355e6"
+  ],
+  ".claude/skills/reconcile/SKILL.md": [
+   "04912661d1efde386219b3c63e3c3de5c6da0c8a"
+  ],
+  ".claude/skills/reflect/SKILL.md": [
+   "72e1db49350700fc7316122128b96326e7f012e1"
+  ],
+  ".claude/skills/setup/SKILL.md": [
+   "b71da4b3570abbb7baf175d03609a8e4dd03b90a"
+  ],
+  ".claude/skills/skill-audit/SKILL.md": [
+   "46eaf19cf83e57486b5d2b524c39a275b16ffdc6"
+  ],
+  ".claude/skills/sync/SKILL.md": [
+   "6221795db440cc5d7b76458119d8974bf887f199"
+  ],
+  ".claude/skills/triage/SKILL.md": [
+   "ca9bfc2617e26681e4bfc4743b8fbb8978ca15a1"
+  ],
+  ".claude/skills/update-starter/SKILL.md": [
+   "9a2fcf0fa042e2a1d7141986f4cfa520e2b52ca0"
+  ],
+  ".claude/skills/upgrade-to-company/SKILL.md": [
+   "b33afcbfbd490fac858e15df104727ca712126a8"
+  ],
+  ".codex/agents/wiki-adversary.toml": [
+   "b3666acd216f5a44ae8c022336c2b584b5aa6c61"
+  ],
+  ".codex/agents/wiki-reader.toml": [
+   "aa8a38fd6d97e8476bcab2fdce02de12f304580e"
+  ],
+  ".codex/config.toml": [
+   "1b58f8f32170e420550788145c3f0320d13dfe58",
+   "a965e68aea5752aac1807a5345b80df872799db3"
+  ],
+  ".codex/hooks.json": [
+   "61e88541ef456dd5936284b930ab80a1b32fad34",
+   "7a74183764aa7387b4cd1261cd170e016e2c2ac5",
+   "a7a7065c3f880bf9b3f5b95410fbad454cb807fb",
+   "acd8a3b3cfa08299da1d2fa3b8ef50b638216c5d",
+   "bccbca25facbf9c55b3a1ef268eca995ae0a71c8",
+   "f9bdd071f803e321406902acaca0026a93cffc0b",
+   "fda274fe2a6dacc99fe71a5544bbe1171bdb287b"
+  ],
+  ".codex/skills/ai-leverage-brief/SKILL.md": [
+   "3c10f1c28792b513236e5e8ab38e4a5d2d6f6f9e",
+   "941ddf597862233e2f0daaa5d558872c238abf92"
+  ],
+  ".codex/skills/brief/SKILL.md": [
+   "fd9d95e6d837d170c1170854bee1eb8a441323d1"
+  ],
+  ".codex/skills/business-snapshot/SKILL.md": [
+   "0d1ef00c1427d268019a00849bba5c4217b41cd6",
+   "c6eb42fc589c0d15f52ce967cb39704b8e5bbc51"
+  ],
+  ".codex/skills/consolidate/SKILL.md": [
+   "0b164d61a7b7a99b8c35794f017c11c030db0ddb",
+   "7c5f2a75ddd6020daa64df87a5a691eb6eac77f7",
+   "bdbbd2ab22b6ab091df3ddfc7e33894ba32b8e07",
+   "e92b0aa0443952a30d88f274646715a1d6f0fe41",
+   "f1892dd09f4f710e7a8e8603859109c6e103d3e7"
+  ],
+  ".codex/skills/follow-up/SKILL.md": [
+   "257fce538bd42fce42d5ccde6e93036da63f420b"
+  ],
+  ".codex/skills/garden/SKILL.md": [
+   "6b70016912b7f2f58b089ec9044e5a0ac3a7b896"
+  ],
+  ".codex/skills/join-company/SKILL.md": [
+   "5bde9757a86748e599d1143cbbd9385d19e5b581",
+   "5dede52260ef7dc464c5608cb559697928f9faa9"
+  ],
+  ".codex/skills/link/SKILL.md": [
+   "3af148eb338f561cc7bde3545e6b1b8f4e441188"
+  ],
+  ".codex/skills/promote/SKILL.md": [
+   "ecc63509f24de7c8c6c7460277597bbf39b13e8a"
+  ],
+  ".codex/skills/prototype-system/SKILL.md": [
+   "0e8993ecbebc7e06059d55f948eb26d4154cb2d8",
+   "71debca36c4171ab8d1e99a5daca4faead03d047"
+  ],
+  ".codex/skills/reconcile/SKILL.md": [
+   "eb9b2918d3fc52b8ed25039e688f293afa0a933b"
+  ],
+  ".codex/skills/skill-audit/SKILL.md": [
+   "4b19464572019d8512115bfb2d4608cd72ff1006",
+   "94bb6926617ff9b1b4c24e52e8415715c3becb00"
+  ],
+  ".codex/skills/sync/SKILL.md": [
+   "15ea781271fd44f1ce31a8979188572a7e4ce7c3",
+   "28267442b8e874c7a10dc56a8c7145a8ec028660",
+   "92a2ade9ab50e460616a3ce7db9a1910a3f0e476"
+  ],
+  ".codex/skills/triage/SKILL.md": [
+   "81485e39c46e5a60e9ed634b0d6fa5cb91ec5d09"
+  ],
+  ".codex/skills/update-starter/SKILL.md": [
+   "1f224e85e9667bb869ca7dc6012bff4de5d6ded2",
+   "37643a3b817373f4c99a58623cfd9b9e8e51ca8c",
+   "6f682dbbcf416b50cd555ffac24ec36c701e7435",
+   "ce014cba5413a7d819e8864ea932b92297b99e41",
+   "ff9c5cca7d17f588d061357ed5f7a37300821c1a"
+  ],
+  ".codex/skills/upgrade-to-company/SKILL.md": [
+   "5cd37b503d7774c5a1e5006386392511e3408b68",
+   "eaf3c09baf591766c68d8ef202ee2e79a13e79ed"
+  ],
+  ".github/workflows/smoke-tests.yml": [
+   "8b80f4b63c68545d73940f7689ed0b19d598856a"
+  ],
+  "AGENTS.md": [
+   "031379853ec3aca539fb57f130fd24b97314fbd8",
+   "05c5d268b4f85737df3bf52ccf73d9976fbb13b9",
+   "09f60e0e12f748333261e8ce41f2562e717739d2",
+   "0bf3e734f5ed8eb8ee146a65b8499aa713f7f0fe",
+   "124ca86aababe1c0b2df288ef7839f3dad95477f",
+   "5b681f779c970dbe0c75c8912d12399ecc9a1333",
+   "7756f05068d76a1cfa6390066cbe3bcf1393f842",
+   "7c2f0eb575364026f5df3544ad9821b3323626b7",
+   "7f0a0ff3280f3ed1bb2ccbb32ece0321ad94a4ed",
+   "a6c13122ff5924c767465e1f399ac51d1de78109",
+   "aca329c200ca4e4d963c7a907f97bc9d835fc807",
+   "bd1b8b07b14a8da1c46b36e9ab62cc641d53d189",
+   "d9f481c19505c8862a8566503e996e1fc9aea741",
+   "e3624bbca41afd986afaa55798d7666b205946d7",
+   "e7137617187d6df0a3a3ab5d6e0ea5813204d4a0",
+   "f419ae3377df12f54f568f23cad9b5c073babe54",
+   "f8180bb1b0939decdcd18c94d3bf0587ee9035f9",
+   "faf15634e035ffa6dae9416b8c20d7c26d291e91"
+  ],
+  "CHANGELOG.md": [
+   "133a19a7da7f5ea90818cf5bd7ae1800dbfae268",
+   "2ea1436049495c1354338f942f2065c583b75351",
+   "3dc1e0e3e641ceb001ca02534bb86ceba52a4fa1",
+   "3f054517dfb634ead34820c9e199ea6391be168b",
+   "4b740c4d3e4cbc8cd873feb8a63f908891a3b207",
+   "637d0269f9c82ef8f4e822c19fca6a2141cf9e10",
+   "889cb9176a89f8842aac8320d1b3f6b3abcdad6c",
+   "95428d128435b2a2dfa359d807d977e272fc3c08",
+   "99b6cac094fe241942674a34fe0fe29d52473477",
+   "b9ece5c73f46d6ac8cc7dc9e2019bf00f5ded65e",
+   "bf53171b1449b724cf9a02352b7559fdb2bf04a2",
+   "c2e5eb7b0d374121256de26b37cf6c6b00e4a2a5"
+  ],
+  "CLAUDE.md": [
+   "031379853ec3aca539fb57f130fd24b97314fbd8",
+   "05c5d268b4f85737df3bf52ccf73d9976fbb13b9",
+   "09f60e0e12f748333261e8ce41f2562e717739d2",
+   "0bf3e734f5ed8eb8ee146a65b8499aa713f7f0fe",
+   "124ca86aababe1c0b2df288ef7839f3dad95477f",
+   "5b681f779c970dbe0c75c8912d12399ecc9a1333",
+   "7756f05068d76a1cfa6390066cbe3bcf1393f842",
+   "7c2f0eb575364026f5df3544ad9821b3323626b7",
+   "7f0a0ff3280f3ed1bb2ccbb32ece0321ad94a4ed",
+   "a6c13122ff5924c767465e1f399ac51d1de78109",
+   "aca329c200ca4e4d963c7a907f97bc9d835fc807",
+   "bd1b8b07b14a8da1c46b36e9ab62cc641d53d189",
+   "d9f481c19505c8862a8566503e996e1fc9aea741",
+   "e3624bbca41afd986afaa55798d7666b205946d7",
+   "e7137617187d6df0a3a3ab5d6e0ea5813204d4a0",
+   "f419ae3377df12f54f568f23cad9b5c073babe54",
+   "f8180bb1b0939decdcd18c94d3bf0587ee9035f9",
+   "faf15634e035ffa6dae9416b8c20d7c26d291e91"
+  ],
+  "README.md": [
+   "1676fd6da61114bee09d3010628d0c16e2705b63",
+   "1a9acc867a01318d20b5edc89f5bcd39173626b8",
+   "31dbcadec2ea337e30f71613f8d8803a463d82b6",
+   "37812a1f1672ebae93c08767989a34c59e8c2d53",
+   "3c4f124b6ea6dbec9dc4850386891a3e867db50c",
+   "3e80c98f56a9c5a6a2af068549fae2010e73ee60",
+   "4bc717dadfb0f26cdbddbb268957293afa1ed47c",
+   "54364eaee5b1388dfe1bbe0633da54030b7141bd",
+   "6ffa863d923b9b8eee112431b9ef9e470d5c1741",
+   "75ff46d7bf926bf3f2a091910de0648a36f7a24c",
+   "7895ba40845e153fb969c2013992d77a1d802b8a",
+   "9b7937dcc0efe30588fc0c13e40a619a803b80e0",
+   "b65a209c128aa66736ab50a47883c44193cfd08c",
+   "cb3a764aa985dddd0bde310d5f431495bbb034f4",
+   "d5f1ec87352200d9c3a6ef080e787acbfc9a6267",
+   "df4f0723d9ab4e235bb70ad69c0b2a60fdd3c3c1",
+   "ee60d9e841290f14f41388253bbdbe1bd4b3c5fc"
+  ],
+  "SHARING.md": [
+   "897b73a4f4a1f88bf28efbaf4dd6afec444fb9f3",
+   "c0c802c7db730532ab546a0fac0c8492abf5360d"
+  ],
+  "arc-system.png": [
+   "aa678f8ef962037a8420931fbb2d1241d793afd0"
+  ],
+  "arc_starter/__init__.py": [
+   "3cf87e235cff14e6e588a6a06807a3210da45d00"
+  ],
+  "extensions/active/.gitkeep": [
+   "8b137891791fe96927ad78e64b0aad7bded08bdc"
+  ],
+  "extensions/active/03-consolidate.md": [
+   "15ce7206a118cea003b162c66158533995e44c11"
+  ],
+  "extensions/wiki-query-mcp.example.json": [
+   "60249d6609700ab6014ef4f86f55e0653e31471a"
+  ],
+  "guides/context-hygiene.md": [
+   "4622c2fc5ab8c120a8a4175ddc3cfa2819c34ad7"
+  ],
+  "guides/cowork/arc-brain/SKILL.md": [
+   "bc7fedaf8dbee9353e2e722b08e3eea64a051382"
+  ],
+  "guides/desktop-and-cowork.md": [
+   "08e0c4e06217e48f5cb48192f3d6a8dfa149afdf"
+  ],
+  "guides/mcps-explained.md": [
+   "becdb958fe04342c1e1ddcf5552cc35f34b50379",
+   "ed86e2df8b2c80573e33a3d3592c756ebdfec88e"
+  ],
+  "guides/next-steps.md": [
+   "651274a04177e7ba2d14aaf8f5bbd99f6a19b208",
+   "8af3c090ab654b5ce90ba13b7b405105473887f9",
+   "a861b5803c482a6155365f78878fbbe7c27cbf5a",
+   "afccb4723bb47170ec5a922ea4b9a582f5f77e1e",
+   "ba6f1342aa73ec6fe55a2b1161dffdbf5dd311f0",
+   "cec974f4f9b95d14af32aad65b9c1d5c731b007a"
+  ],
+  "guides/privacy-and-imports.md": [
+   "b0b9c0422d69e3d55c36db5a33b531b80848d407",
+   "de65f40a61c238cc5882a8c53c390f1041d6c94e"
+  ],
+  "guides/session-roadmap.md": [
+   "73b7b0ce878d9da93400fad7dd2020d4c2b489c4",
+   "bf8a946c915ef66815ca2821b7997f090bdabcfb",
+   "d3cf82273b7e6bd02ebabd958c50ed9757f54d53"
+  ],
+  "guides/skills-explained.md": [
+   "3252becd895ac326f49bbf00b829a58ceb581c5b",
+   "609bbd0d7c9877df4627735755bda5c17052ca7f",
+   "6f11ba1c63ca742c71870ee029fdfc9baae666a8"
+  ],
+  "guides/templates/CLAUDE.md.example": [
+   "4a1622e0e7f89f22676133c1b8668e386326bcf5"
+  ],
+  "guides/templates/agents-fragment.example.md": [
+   "821e9904f1ee27a8375d8fa95a0e6884563fbe66"
+  ],
+  "guides/templates/memory.md.example": [
+   "2cbb677bd50da57e7cdc5d582382642aca3db293"
+  ],
+  "guides/troubleshooting.md": [
+   "120621458918ce542bc1333ed2a8706f2d6a6035",
+   "3cb9588f02848343e7b7f8390d448429f5602b81",
+   "61484218af00ef7b2f9e156b33a8d4361d274b7a",
+   "ad316f80e91cbe2cb20a49955948cd0dea52a9cc",
+   "d68bce49450bcefd1e08f2160a032dae53c074d9"
+  ],
+  "guides/update-prompt.md": [
+   "27a5131395680b2fa822208bc7278b49fe64839d",
+   "54b5997e1cb6b1748dbd35bf73147698c4907674",
+   "65757829c705aff49448ec381f8d8fb09cc6fabb",
+   "acec04f43a538152fde11f05da31ed7332fd8ced",
+   "b9da3470b05725ff5798b4a8fd5bc91c87af439e",
+   "e3c16d8eb175f97ccf0b34f644ba58031ad85fc3"
+  ],
+  "guides/what-is-this.md": [
+   "22b84aab5cf6aa47956ce1f74bd8f811811e0668",
+   "90b2360acfbd8cf9b99c0dfc18a7c04d05849506",
+   "c14483266a2720cfe23d08cd140ce180f1161db5",
+   "ca463aba291c43cbb003ce9409a39f9f94053d03"
+  ],
+  "guides/wiki-retrieval.md": [
+   "56e9c994f4a8ada020d2667f97fcc517dda80ea6",
+   "c8539b6e3c7305f60e5b97b4f93f814d8a20b1b9"
+  ],
+  "guides/windows-setup.md": [
+   "c530db072ab1edf46b9e80a4588a559755f58bbe"
+  ],
+  "hooks/git-pull.sh": [
+   "4e13d02f707326aa7d2de5669e889ea4bfea6ac9",
+   "55dc940260a47d01d52f3e0bb5973894e4ec8a8e",
+   "6204b61127c01c3efac23c081bbd034db1a9ecba"
+  ],
+  "hooks/git-push.sh": [
+   "0b217250d788e11bff50f0e213ad53bbecad9726",
+   "46514f5c6fa2f08fe8805d27a4cc3c2892494740",
+   "f61d0384f7f15013aca6f355fe8e40e5eb9b6ba3"
+  ],
+  "hooks/pre-compact-wrapper.sh": [
+   "4f47843333ca1216268d6514b423d654bf99b3b9",
+   "8d04326e3782c8e70b56f5c71afb4e7b9d237564"
+  ],
+  "hooks/pre-compact.py": [
+   "0053e0a65ab6639b3e3a6d11d012ec39fac3d834",
+   "344ef6e7c0faa931240a2fd2b65b7f4a7e7318ba",
+   "a24c7e8fa3c1410051989673ed44e403b192ac2a",
+   "abba8befa22bbda2af2ad61b1abb12ebc5e7580a",
+   "d5bf4d20be773673f35df46856b64ef7ca1418d2",
+   "fd0a32dcdd501b656473b6a3c3620ec1f937b3a7"
+  ],
+  "hooks/session-end-wrapper.sh": [
+   "cdbf9407b492d40ac74ba4f265891046262fe27b",
+   "dd9a0d8eec9e983e7b50b6e3caaaa42fbd8cae89"
+  ],
+  "hooks/session-end.py": [
+   "04594758ee37d79d2191ff7db3a98f6b5284bbf3",
+   "4cd114f21db6a28cd1a21f39fbbd17de6edceb36",
+   "582726480d0f7ff026d12122a3565cfc24ebe1e8",
+   "62c537c963764daa66b07031550e3bdaf41e95be",
+   "762f6ba546933ea362ac37d8f80821c5b9fdfed2",
+   "7c51710aec64ff563280789cf76a6cccf04046b4",
+   "cdba8346f5a7b699bd04800efa93c83f67639851",
+   "dfa4a170d616534516369fe9ece5f790210e07b9"
+  ],
+  "hooks/session-start.py": [
+   "467f428b7cf5ce3d5e18a427731a0af3f1762808",
+   "7293b6b96b5d5e468a51767bf6d7cb44202eb753",
+   "8a6a7c7e364897dd29e33214a3cab75f04b5e410",
+   "9bf41661f7b7580ed60d151a1c164562e26a2579",
+   "f00987f534911db135f5726476b7d059bf9d4494"
+  ],
+  "hooks/session-start.sh": [
+   "063f7a603c2737665b938f58635532af69e81c57",
+   "08af5d4c8d11d47c3d925b4f582a328f51dd8121",
+   "0c602dc9edbb7ea90e3321099c694c472915927c",
+   "1fef2a49dab6c6a479db0ad6c631b697b25a5d88",
+   "4690945a60fcb3693c1f62d4127236503a68ffbf",
+   "75d5111455b0bc45a3f566612d0910bf11859e51"
+  ],
+  "pyproject.toml": [
+   "608d7f3da98a43bfbba265b91fc2ccd84a54f1f5",
+   "7f1917f045e83ea7aced3a08bed4354c1973a395"
+  ],
+  "scripts/compile.py": [
+   "1881e10ce55f5ba0b9e86c890db97e2a33e7d369",
+   "19a8fd3ed8380a4b27bff49ee7671091930750af",
+   "3447fa6b1bb6cb30ace36ebb7935fe85b335b4b0",
+   "3a2fd4607f2c60633631699fec379dbf836468a4",
+   "8bedbc5a5d99e357d78ca0e29223d463fe735b18",
+   "bd8c7a54427a9750ba89fe769fd89394eb048fa1",
+   "c0ebc0fcf1d116e8b1c92de72efaddecf352dc67"
+  ],
+  "scripts/config.py": [
+   "6c47b3f36cd0f1bf16bfb19b0d2f2a08501c73ca",
+   "92037e8d4cb487c144aaad59a60b98dc7f908ee4",
+   "a6336e88bbc70ddf146d9804e8dc0bef51c61e8b",
+   "b1b291d4da9fd819f83f926a5abc5d1f75077baa",
+   "d10fa151f943e8c8a3406def973a2bec7f1be4a3",
+   "f25529f249f65ae6b3b224f06b0bfd8205279fe1"
+  ],
+  "scripts/config_get.py": [
+   "05d3abd3054ef8616fbd20906b9a872c6d00f1fd",
+   "60b2a56f84a2bd98bae257a89de91217fa93925b"
+  ],
+  "scripts/conflicts.py": [
+   "a1a43f145416067cc064c05e2e7d198e531ed1bf"
+  ],
+  "scripts/context_select.py": [
+   "61668cc02e7cce484ab76d453b9717840218d3a8",
+   "705377e99b6c1570fd932da6b7862180abee970c",
+   "f0bb37b47a77fe4a9bcc2a491a678c2b96997a99"
+  ],
+  "scripts/flush.py": [
+   "48545e3f498ccfbce3f8b8201202604840acf5ca",
+   "80197a68489e9accca882560085f3cf0810f0653",
+   "96bf922b553938851a9384505bca5b617462f205",
+   "ce52ace4e92086bafe2b029ff18c06d69ee6f600",
+   "d458f45f6a5baec891e38b0be426eb97f6f362f7"
+  ],
+  "scripts/garden.py": [
+   "601377ae6247f8f62722b2e157df3c0446461045"
+  ],
+  "scripts/github_status.py": [
+   "0fdba006fd86d89da44e31298594a3ea209c5946",
+   "59bc61728dca4bcd450e0fcd8ec79b6500e13220"
+  ],
+  "scripts/link_pass.py": [
+   "492f17946a37ca87e84639a8c8e98f30aa4e31c9"
+  ],
+  "scripts/lint.py": [
+   "3155285f6ba34e91859d989f0606807584141369",
+   "8a7b79d75e62d418877583988f135b775f9b21ad"
+  ],
+  "scripts/scaffold_private.py": [
+   "56655d6562b03e6e2e70e472d6f5b37711d5e492",
+   "bba07fce2115d4bd202171b355059d9ca1c7d661"
+  ],
+  "scripts/smoke_test.py": [
+   "0cad6465c51c8ab528d22cf57b0fdc2a9f458b87",
+   "31cb444bcb599c9588cccec110e03b311e3e15aa",
+   "368852c389f9ef4308b541eca738ada11b9f88c4",
+   "65f161e99d275aa81addcf0000ddba7bf19336ff",
+   "68d576be9d9dfba280c814c5897317e449796ea7",
+   "c4ea53c993bb8f9604dc68dd7113bdc0deb6961e"
+  ],
+  "scripts/starter_update.py": [
+   "926623a1e032bab3087ff10b639b5902d8d78aed"
+  ],
+  "scripts/sync_status.py": [
+   "9f9ccf3c77a48f73891e22d3531c44bae8b8a1c9"
+  ],
+  "scripts/test_company_mode.py": [
+   "fe7c6a41ad62ba3e91eb921cb07ab69070a1e3db"
+  ],
+  "scripts/test_context_select.py": [
+   "4205bbe1f9b2e066d05196ce103601a86c68d747"
+  ],
+  "scripts/test_docs_present.py": [
+   "331592f7e8b1d8ab437defbb1c6a95ca49ed1dd3"
+  ],
+  "scripts/test_flush_distill.py": [
+   "facfbb0abbf3f3e08ce021cb3ae827fab6f0143e"
+  ],
+  "scripts/test_garden.py": [
+   "46136af93f16d3b41ce8664ededcc4c47b4947a6",
+   "810ae2267165ede65c02832c9d12813385c56f23"
+  ],
+  "scripts/test_link_pass.py": [
+   "be9fcfcb1a6998a648a10fb2467fe706bcffcd27"
+  ],
+  "scripts/test_lint_polish.py": [
+   "36175bea26c2b60c9144774c17ea6962f7c22a72"
+  ],
+  "scripts/test_template_and_sync.py": [
+   "a69a158ea41f4263f8cbf951b638271c1f1b6148"
+  ],
+  "scripts/test_wiki_query.py": [
+   "bac6303cdd1cc021ac6c97477c197f65e1327872"
+  ],
+  "scripts/utils.py": [
+   "0a3ca592c9f518c89e2ba417f5cb8b8f92861a35",
+   "8615f4844eb6cd63644c3421500217c659224b41",
+   "fd9f899c07ffea51cec0c9b1fd9ab95587c67cd5"
+  ],
+  "scripts/wiki_query.py": [
+   "5357e61b2e3b5fd14a7b79f581c0f4f5197c0f2e",
+   "756fc6a3f9b02b53beb3170a24f67f0d3b0410d9"
+  ],
+  "scripts/wiki_query_mcp.py": [
+   "f96ba284101133b8114f3ef88336822dfda26ba2"
+  ],
+  "setup.ps1": [
+   "7b5925c64494d0911b36866ecefd99a63c21e047"
+  ],
+  "setup.sh": [
+   "6a37a38d32777ea2e7db02cf54edbead014a152d",
+   "875ce180558e7b670537cb78812905aad9500ece",
+   "ef8d9853113aff85823b977148bd15729561b3e8"
+  ],
+  "uv.lock": [
+   "6a52b9001b8a5b28b1d709b56f6b524ac7d792c2",
+   "8d921a66c62631dfdc40f12fad98353930cdd4c2"
+  ]
+ },
+ "section_headings": {
+  "AGENTS.md": [
+   "## Adapting to the Environment",
+   "## Architecture: Three Layers",
+   "## Available Commands",
+   "## Context Files",
+   "## First Conversation",
+   "## For the Founder",
+   "## Harness Notes (Claude Code, the desktop app, Codex)",
+   "## Harness Notes (Codex vs Claude Code)",
+   "## How You Operate",
+   "## Memory and Learning",
+   "## Read Order",
+   "## Related",
+   "## What You Are",
+   "## What You Are Not",
+   "## Wiki Management",
+   "## Workspace Structure",
+   "## Your Capabilities",
+   "## [YYYY-MM-DD] operation | Description"
+  ],
+  "CLAUDE.md": [
+   "## Adapting to the Environment",
+   "## Architecture: Three Layers",
+   "## Available Commands",
+   "## Context Files",
+   "## First Conversation",
+   "## For the Founder",
+   "## Harness Notes (Claude Code, the desktop app, Codex)",
+   "## Harness Notes (Codex vs Claude Code)",
+   "## How You Operate",
+   "## Memory and Learning",
+   "## Read Order",
+   "## Related",
+   "## What You Are",
+   "## What You Are Not",
+   "## Wiki Management",
+   "## Workspace Structure",
+   "## Your Capabilities",
+   "## [YYYY-MM-DD] operation | Description"
+  ]
+ }
+}
