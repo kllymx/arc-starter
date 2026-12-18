@@ -8,6 +8,8 @@ __pycache__/
 scripts/*.log
 scripts/state.json
 scripts/last-flush.json
+scripts/health.json
+scripts/.health.json.*
 scripts/session-flush-*.md
 scripts/flush-context-*.md
 scripts/*.lock

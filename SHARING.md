@@ -78,7 +78,8 @@ When several people use the brain at once, nobody pushes straight to `main`:
 
 This works the same on Claude Code, Cursor, and Codex: the commands are identical. Only
 the automatic session-end push is Claude Code only; Codex and Cowork cover it with
-`/sync` or the nightly sync task.
+`/sync` or the nightly sync task. (On both harnesses, the background compile that
+follows a captured session also commits and pushes your branch when it finishes.)
 
 ## Where the shared repo lives (and how people access it)
 

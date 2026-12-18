@@ -22,7 +22,9 @@ import scripts.config as config  # noqa: E402
 
 TEMPLATE_URL = "https://github.com/kllymx/arc-starter.git"
 NO_PUSH = "no-push-arc-starter-template-is-read-only"
-COPY_IGNORE = shutil.ignore_patterns("__pycache__", "*.log", "*.pyc", "state.json")
+COPY_IGNORE = shutil.ignore_patterns(
+    "__pycache__", "*.log", "*.pyc", "state.json", "health.json", ".health.json.*"
+)
 
 
 def assert_equal(actual, expected, message: str) -> None:
