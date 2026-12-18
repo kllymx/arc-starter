@@ -67,7 +67,7 @@ The founder may be on a fresh machine. Don't assume Python or tooling is present
 
 Look at `context/workspace.md`. If it is empty or still contains placeholder text, ask this before anything else:
 
-> "Before we dive in, what environment are you using ARC in — Claude Code, Cursor, Codex, Claude Desktop, or something else?
+> "Before we dive in, what are you using ARC in: Claude Code in a terminal or IDE, the Claude desktop app (the Code tab or Cowork), Cursor, Codex, or something else?
 >
 > And how technical should I be: non-technical, somewhat technical, or technical?"
 
@@ -79,7 +79,7 @@ Save the answer to `context/workspace.md` immediately using this structure:
 > Last updated: [date]
 
 ## Environment
-- Primary environment: [Claude Code / Cursor / Codex / Claude Desktop / other]
+- Primary environment: [Claude Code / Claude desktop app (Code tab) / Claude desktop app (Cowork) / Cursor / Codex / other]
 - Slash commands available: [yes / no / unknown]
 
 ## Founder Preferences
@@ -98,6 +98,11 @@ Use that file to adapt the rest of setup:
 - If slash commands are available, you can mention them as optional shortcuts.
 - If slash commands are not available or unclear, use natural language throughout.
 - If the founder is non-technical, avoid jargon and explain plainly.
+- If they use the Claude desktop app: the **Code tab** is the full ARC experience
+  (hooks, skills, and git sync all work, as in Claude Code). **Cowork** can read the
+  folder and capture notes but runs no ARC hooks and can't push. Recommend the Code
+  tab for setup, and point them at `guides/desktop-and-cowork.md` (the Cowork skill
+  and a nightly sync task).
 
 ### Check setup status before interviewing
 

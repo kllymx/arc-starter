@@ -80,9 +80,9 @@ generic spawns.
   article content). Its job: challenge each independently. Returns
   JSON array with `keep / modify / drop` verdict + reason. If a
   proposal needs deeper context, the adversary reads articles itself.
-  Optionally configure the agent with a cheaper model
-  (e.g., gpt-5.3-codex-spark) — adversaries don't need full reasoning
-  depth.
+  Optionally set `model` in `.codex/agents/wiki-adversary.toml` to a smaller,
+  faster model from your Codex model list. Adversaries don't need full
+  reasoning depth.
 - **Phase 3 (Judge)** — runs in the main conversation. Main agent has
   proposals + challenges (small structured payloads), reads any
   specific articles needed for final wording, writes the draft.

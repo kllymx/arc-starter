@@ -7,9 +7,9 @@ metadata:
 
 # ai-leverage-brief
 
-Follow the same workflow as `.claude/commands/ai-leverage-brief.md`.
+Follow the same workflow as `.claude/skills/ai-leverage-brief/SKILL.md`.
 
-Read that command file first, then execute it. Save the result to:
+Read that skill file first, then execute it. Save the result to:
 
 - `reports/ai-leverage-brief.md`
 

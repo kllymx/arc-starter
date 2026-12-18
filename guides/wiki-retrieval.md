@@ -100,7 +100,7 @@ Run `/mcp` in the Codex TUI to confirm the server is active.
 
 Coding agents with direct filesystem access (Claude Code, Codex, Cursor) do **not** need an Obsidian bridge — they read `wiki/` directly.
 
-If you use **Claude Desktop** or another client without FS access, community Obsidian MCP servers (Local REST API + `mcp-obsidian`) can expose your vault. Wiki retrieval is still useful inside ARC-native CLIs; see [MCPs — Connecting Your AI to External Tools](mcps-explained.md) for the general MCP picture.
+If you use a client without file access (plain Claude chat, for example; the desktop app's Code tab and Cowork both read the folder directly), community Obsidian MCP servers (Local REST API + `mcp-obsidian`) can expose your vault. Wiki retrieval is still useful inside ARC-native CLIs; see [MCPs — Connecting Your AI to External Tools](mcps-explained.md) for the general MCP picture.
 
 ---
 

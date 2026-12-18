@@ -7,9 +7,9 @@ metadata:
 
 # business-snapshot
 
-Follow the same workflow as `.claude/commands/business-snapshot.md`.
+Follow the same workflow as `.claude/skills/business-snapshot/SKILL.md`.
 
-Read that command file first, then execute it. The required output is:
+Read that skill file first, then execute it. The required output is:
 
 - `reports/business-snapshot.html`
 - `reports/business-snapshot.md`

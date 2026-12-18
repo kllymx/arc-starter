@@ -33,7 +33,7 @@ Otherwise read, in order:
 2. `wiki/index.md`, then relevant wiki articles
 3. `audit-results.md` if present
 4. `explorations/` if present
-5. `.claude/commands/` and `.codex/skills/` names only, to understand
+5. `.claude/skills/` and `.codex/skills/` names only, to understand
    available capabilities
 
 If the context layer is mostly placeholders or the wiki is empty, stop

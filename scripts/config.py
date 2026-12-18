@@ -78,7 +78,8 @@ CODEX_ENV_VARS = {
 
 
 def _normalize_environment_label(value: str) -> str:
-    normalized = value.strip().lower()
+    # "Claude desktop app (Code tab)" -> "claude desktop app"
+    normalized = re.sub(r"\s*\([^)]*\)", "", value).strip().lower()
     if normalized in {"claude code", "claude-code", "claude code cli"}:
         return "claude-code"
     # The Claude desktop app (its Code tab and Cowork) runs the same Claude

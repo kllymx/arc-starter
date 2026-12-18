@@ -7,9 +7,9 @@ metadata:
 
 # skill-audit
 
-Follow the same workflow as `.claude/commands/skill-audit.md`.
+Follow the same workflow as `.claude/skills/skill-audit/SKILL.md`.
 
-Read that command file first, then execute it.
+Read that skill file first, then execute it.
 
 Default to audit mode:
 
@@ -21,7 +21,7 @@ Default to audit mode:
 If the founder approves a candidate, build it using the command's Approved
 Build Mode:
 
-- Claude command: `.claude/commands/<kebab-name>.md`
+- Claude skill: `.claude/skills/<kebab-name>/SKILL.md`
 - Codex skill: `.codex/skills/<kebab-name>/SKILL.md`
 
 Default to building both harness files unless the founder asks for one

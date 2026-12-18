@@ -54,7 +54,7 @@ Read:
 1. `context/`
 2. `wiki/index.md` and relevant wiki articles
 3. recent `daily/` logs
-4. existing commands in `.claude/commands/`
+4. existing skills in `.claude/skills/` (and any older commands in `.claude/commands/`)
 5. existing Codex skills in `.codex/skills/`
 6. `reports/skill-audit.md` if it exists
 7. any workflow/routine named in the argument
@@ -118,7 +118,7 @@ Short summary of what should become reusable next.
   - Context readiness:
   - Safety:
 - Suggested file names:
-  - Claude: `.claude/commands/[kebab-name].md`
+  - Claude: `.claude/skills/[kebab-name]/SKILL.md`
   - Codex: `.codex/skills/[kebab-name]/SKILL.md`
 
 ## Build Recommendation
@@ -151,9 +151,9 @@ Keep it short and scannable. Use this structure:
 
 When the founder approves a candidate, create the appropriate files:
 
-1. Claude command:
+1. Claude skill:
 
-   `.claude/commands/[kebab-name].md`
+   `.claude/skills/[kebab-name]/SKILL.md`
 
 2. Codex skill:
 
@@ -168,14 +168,15 @@ Default to **both** unless:
 If either target path already exists, do not overwrite it silently. Read the
 existing file and either update it carefully or ask before replacing it.
 
-## Claude Command Template
+## Claude Skill Template
 
-Use this structure:
+Use this structure. Quote the `argument-hint` value so the YAML parses.
 
 ````markdown
 ---
-description: [one-line description]
-argument-hint: [expected argument]
+name: [kebab-name]
+description: [What it does and when to use it, with natural-language triggers.]
+argument-hint: "[expected argument]"
 ---
 
 # /[kebab-name]
@@ -230,9 +231,9 @@ metadata:
 
 # [kebab-name]
 
-Follow the same workflow as `.claude/commands/[kebab-name].md`.
+Follow the same workflow as `.claude/skills/[kebab-name]/SKILL.md`.
 
-Read that command file first, then execute it.
+Read that skill file first, then execute it.
 
 [Any Codex-specific notes, if needed.]
 ```
