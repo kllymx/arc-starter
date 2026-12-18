@@ -2,7 +2,7 @@
 name: sync
 description: Manually pull, commit, and push ARC changes to the founder's own GitHub repo. The primary git-sync path for Codex users (Codex's SessionEnd hook is too short for a push). Trigger when the user asks to push their changes, sync to GitHub, save to GitHub, or uses "/sync".
 metadata:
-  short-description: Manual git sync: pull, commit, push the founder's ARC to their own remote
+  short-description: Manual git sync (pull, commit, push) to the founder's own remote
 ---
 
 # sync
