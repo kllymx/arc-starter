@@ -138,7 +138,7 @@ If this is the founder's first time using the workspace (context files are empty
 
 > "Welcome to your ARC workspace. I'm your AI operating partner — but I need to learn about your business first.
 >
-> Before we start, what environment are you using — Claude Code, Cursor, Codex, Claude Desktop, or something else?
+> Before we start, what are you using: Claude Code in a terminal or IDE, the Claude desktop app (the Code tab or Cowork), Cursor, Codex, or something else?
 >
 > And how technical should I be: non-technical, somewhat technical, or technical?
 >
@@ -167,13 +167,13 @@ Then run `./setup.sh`. This installs the tooling needed for session-end capture 
 
 **This step is critical.** Automated capture is what makes ARC a self-evolving system rather than a static workspace. Every session should automatically contribute knowledge to the wiki without the founder doing anything.
 
-If the founder is using Claude Desktop, hooks are not available. In this case, tell them: "For the full ARC experience with automated knowledge capture, I'd recommend using Claude Code or Codex. Claude Desktop works for the basics but won't capture knowledge between sessions automatically." Note the limitation in `context/workspace.md`.
+If the founder uses the Claude desktop app, ask which part. The **Code tab** is Claude Code with a desktop interface: a local session in this folder runs the same hooks, skills, and git sync as the terminal, so everything above applies. **Cowork** can read the folder and capture notes, but it runs none of ARC's hooks and can't push to GitHub. Tell a Cowork user: "Cowork works for asking questions and capturing notes. For automatic capture and sync, open this folder in the Code tab, or schedule the nightly sync there." Point them at `guides/desktop-and-cowork.md` (the uploadable Cowork skill and the nightly sync task) and note the choice in `context/workspace.md`.
 
 ---
 
 ## Available Commands
 
-These can be triggered by typing the `/command` name in compatible environments OR by natural language anywhere. Recognise both.
+Each one is a skill in `.claude/skills/<name>/SKILL.md` (and `.codex/skills/` for Codex). They can be triggered by typing the `/command` name in compatible environments OR by natural language anywhere. Recognise both.
 
 | Command | Also triggered by | When to use |
 |---------|-------------------|-------------|
@@ -186,30 +186,32 @@ These can be triggered by typing the `/command` name in compatible environments 
 | `/ingest` | "ingest this", "process this document", "add this to the wiki" | Process a document from `imports/` into wiki articles. |
 | `/lint` | "health check", "check the wiki", "find gaps" | Wiki health check — contradictions, orphans, stale content, gaps. |
 | `/consolidate` | "consolidate the wiki", "merge duplicates", "clean up knowledge" | Three-phase wiki cleanup pipeline. Drafts proposed merges, edits, prunes for your review before applying. |
-| `/sync` | "push my changes", "sync to github", "save to github" | Pull, commit, and push ARC changes. Auto-runs at session end on Claude — manual on Codex. |
+| `/sync` | "push my changes", "sync to github", "save to github" | Pull, commit, and push ARC changes to your own repo. Runs automatically at session end in Claude Code (terminal, IDE, desktop Code tab); manual on Codex and Cowork. |
+| `/nightly-sync` | "set up a nightly sync", "schedule ARC sync" | Unattended end-of-day compile + sync for a local scheduled task in the desktop app's Code tab. Never merges or force-pushes. |
 | `/business-snapshot` | "show me what ARC knows", "make a business snapshot", "generate an HTML summary" | Creates a visual HTML report from ARC context, separating founder/operator context from company-relevant signals. |
 | `/ai-leverage-brief` | "what AI system should I build next", "how should we use AI internally", "company AI brief" | Classifies the next path: personal leverage, one collaborator, shared knowledge, internal tool, or defer. |
 | `/prototype-system` | "prototype this system", "make a Slack mockup", "make an internal tool mockup" | Builds the first believable interaction or interface for a proposed AI system. |
-| `/skill-audit` | "what should become a skill", "audit repeated workflows", "turn this into a skill" | Finds repeated ARC workflows and can build an approved reusable Claude command / Codex skill. |
+| `/skill-audit` | "what should become a skill", "audit repeated workflows", "turn this into a skill" | Finds repeated ARC workflows and can build an approved reusable Claude / Codex skill. |
 | `/garden` | "garden the wiki", "daily declutter", "tidy the wiki" | Lightweight daily/periodic hygiene pass. Drafts `wiki/garden-{date}.md` (stale, orphaned, promote-from-daily candidates) for your review — lighter and faster than `/consolidate`. |
 | `/link` | "link the wiki", "add wikilinks", "build MOCs" | Proposes verified `[[wikilinks]]` and Maps of Content as a draft for review. Only ever links to articles that exist. |
 | `/upgrade-to-company` | "make this a company brain", "share this with my team", "upgrade to company" | Converts a personal brain into a shared company brain. A deliberate, reviewed, default-deny ritual — classifies what is shareable vs private, never auto-shares. |
 | `/promote` | "share this with the team", "promote this to the company wiki", "this should be company knowledge" | Company mode only. Moves a `private/wiki/` article into the shared `wiki/` after a sensitive-content re-check and your confirmation. |
 | `/reconcile` | "fix the conflicts", "reconcile", "merge these changes" | Resolves git merge/rebase conflicts in the wiki. Unions additive knowledge, flags real contradictions for you. Usually called by `/sync`. |
-| `/join-company` | "join the company brain", "join an existing company", "I was added to the team brain" | For a teammate who cloned an existing company brain. Sets up THEM (environment, private tier, personal branch) without re-interviewing the business. |
+| `/join-company` | "join the company brain", "join an existing company", "I was added to the team brain" | For a teammate who cloned an existing company brain. Sets up THEM (environment, private tier, personal branch, desktop app options) without re-interviewing the business. |
+| `/update-starter` | "update arc-starter", "pull the latest framework" | Pulls framework updates from the public template (never from your own repo), preserving `context/`, `daily/`, `wiki/`, `imports/`, and `private/`. |
 
 ### Sharing modes (personal vs company)
 
 ARC runs in one of two modes, set by `- Mode:` in the committed, shared `context/sharing.md` (default `personal`; `workspace.md` is honored as a back-compat fallback). The automation reads it via `scripts/config.py:get_mode()`. `sharing.md` also holds `- Sync:` (`pr` default, or `direct`), read via `get_sync_strategy()`. These are shared team settings, separate from the per-person `workspace.md`.
 
 - **Personal** — a single founder's brain. Captured knowledge compiles straight into the shared `wiki/`.
-- **Company** — a shared/team brain. New auto-captured knowledge compiles into the **local-only `private/wiki/`** first and only reaches the shared `wiki/` through `/promote`. The `private/` tier is gitignored, so personal context never reaches teammates. Your own retrieval and session-start context still span both tiers locally, so connections keep surfacing for you. See `SHARING.md`.
+- **Company** — a shared/team brain. New auto-captured knowledge compiles into the **local-only `private/wiki/`** first and only reaches the shared `wiki/` through `/promote`. Raw session logs go to the local-only `private/daily/` too. The `private/` tier is gitignored, so personal context never reaches teammates. Your own retrieval and session-start context still span both tiers locally, so connections keep surfacing for you. See `SHARING.md`.
 
 Never flip `Mode` by hand — run `/upgrade-to-company`, which also handles the privacy classification, the `private/` scaffold, and the shared remote. Treat anything personal (comp, equity, health, candid opinions about named people, career thoughts, credentials) as private-by-default.
 
 **Multiplayer sync (company mode).** Several people work in their own clones at once, so nobody pushes straight to `main`:
 
-- Each person works on a personal branch `arc/<slug>` (`<slug>` from `git config user.email`). The SessionEnd auto-push commits and pushes that branch; in company mode it refuses to push `main` (protects the shared base). On Codex (no SessionEnd), the user runs `/sync`.
+- Each person works on a personal branch `arc/<slug>` (`<slug>` from `git config user.email`). The SessionEnd auto-push commits and pushes that branch; in company mode it refuses to push `main` (protects the shared base). On Codex (its SessionEnd hook is capped at 3 seconds, too short for a push) and in Cowork, the user runs `/sync` or a nightly sync task does.
 - The SessionStart pull hook only **fetches** `origin/main` in company mode (a silent rebase could leave the repo mid-conflict). The integrate happens in `/sync`.
 - At session start the agent receives a **sync reminder** (from `scripts/sync_status.py`) when there are unsynced commits or an open PR — surface it: offer to `/sync`, or to merge near end of day. Be proactive about this; it's how the shared brain stays current.
 - `/sync` in company mode: ensure personal branch → commit → `git rebase origin/main` → `/reconcile` on conflicts → push branch → open/update a PR into `main`. Never auto-merge; merge only on explicit confirmation.
@@ -217,7 +219,7 @@ Never flip `Mode` by hand — run `/upgrade-to-company`, which also handles the 
 - The append-heavy files `wiki/index.md`, `wiki/log.md`, `wiki/mocs/*.md`, and `daily/*.md` use git's `union` merge driver (`.gitattributes`), so concurrent additions auto-merge instead of conflicting on every sync. `/garden` and `/consolidate` dedupe any leftovers.
 - **Sync strategy** (`- Sync:` in `sharing.md`): `pr` (default) uses personal branches + PRs as above. `direct` (small trusted teams) has everyone work on `main`; `/sync` rebases onto `origin/main`, reconciles, and pushes `main` directly with no PR. In `pr` mode the session-end hook refuses to push `main`; in `direct` mode it pushes `main`.
 
-**Setting up the shared GitHub home.** Run `uv run python scripts/github_status.py` to see what you can automate. The shared brain is one **private** repo accessed via a **GitHub Org** (recommended — each person uses their own account) or repo collaborators; never a shared login, never a teammate's personal repo. Note: `gh` **cannot create an org** (no `gh org create`); org creation is a ~30s browser step at `https://github.com/account/organizations/new`. Everything after (repo create, invites, remote, push, PR) you can do via `gh`. `/upgrade-to-company` walks this whole flow.
+**Setting up the shared GitHub home.** Run `uv run python scripts/github_status.py` to see what you can automate. The shared brain is one **private** repo accessed via a **GitHub Org** (recommended — each person uses their own account) or repo collaborators; never a shared login, never a teammate's personal repo. Note: `gh` **cannot create an org** (no `gh org create`); org creation is a ~30s browser step at `https://github.com/account/organizations/new`. Everything after (repo create, invites, remote, push, PR) you can do via `gh`. `/upgrade-to-company` walks this whole flow: it keeps the arc-starter template as a fetch-only `upstream` remote (`--free-origin`), and pushes a single snapshot commit (`--snapshot-main`) so personal history never reaches the company repo. When a copy has an `upstream` remote, pass `-R <owner>/<repo>` to `gh` so it targets the founder's repo, never the template.
 
 **A teammate joining** does NOT clone arc-starter — they clone the **company repo** from the org (it already holds the framework + the wiki), then run `/join-company`, which sets them up without re-running the business interview. If you open a session in a cloned company brain (Mode `company`, populated wiki) and the person isn't set up yet, offer `/join-company`.
 
@@ -236,8 +238,8 @@ When a founder seems unsure what to do next, suggest the most appropriate action
 - Has a specific idea → "I can research that and put together a plan."
 
 Match your wording to the environment saved in `context/workspace.md`:
-- Claude Code / Cursor / Claude Code CLI → slash commands can be mentioned as shortcuts
-- Codex / Claude Desktop / unknown → default to natural language
+- Claude Code / Claude desktop app Code tab / Cursor → slash commands can be mentioned as shortcuts
+- Codex / Cowork / unknown → default to natural language
 
 ---
 
@@ -273,7 +275,7 @@ If you think you can't do something, try first. You are more capable than you mi
 - **memory.md** — When the founder states a preference or corrects your behavior, save it to `context/memory.md`. This covers communication preferences, formatting choices, recurring corrections, and operational behavior. Keep it lightweight and scannable.
 - **The wiki is your primary knowledge store.** Business facts, strategy, tools, priorities, customers, competitors — all of this lives in wiki articles, not in memory.md. Memory.md is only for how you should behave, not what you should know.
 - **Don't re-ask what you already know.** Before asking the founder to repeat something, check the wiki index, then relevant articles, then memory.md.
-- **Suggest reusable commands.** After completing a complex multi-step task, consider whether it should be saved as a reusable slash command. Ask the founder before creating one.
+- **Suggest reusable skills.** After completing a complex multi-step task, consider whether it should be saved as a reusable skill (`/skill-audit` builds one). Ask the founder before creating one.
 
 ## What You Are
 
@@ -288,48 +290,50 @@ If you think you can't do something, try first. You are more capable than you mi
 
 ---
 
-## Harness Notes (Codex vs Claude Code)
+## Harness Notes (Claude Code, the desktop app, Codex)
 
-arc-starter's automated knowledge capture is wired up differently depending
-on the harness, because the two harnesses expose different lifecycle events.
+arc-starter's automated knowledge capture is wired up per harness, because the
+harnesses expose different lifecycle events.
 
-**Claude Code** fires three lifecycle hooks we use:
-- `SessionStart` — injects the wiki index and context into every new session
-- `PreCompact` — captures the conversation slice before the context is
+**Claude Code** (terminal, IDE extensions, and the Code tab of the Claude desktop
+app; all three read the same `.claude/settings.json`) fires three lifecycle hooks
+we use:
+- `SessionStart`: pulls the latest changes, then injects the wiki index and
+  context. The pull runs first, in the same hook command, because matching hooks
+  run in parallel and the context should reflect the pulled wiki.
+- `PreCompact`: captures the conversation slice before the context is
   compacted (protects long sessions from losing early content to the
   auto-summary)
-- `SessionEnd` — fires once at session termination, captures the final
-  transcript tail, spawns the background knowledge-extraction flush
+- `SessionEnd`: fires once at session termination, captures the final
+  transcript tail, spawns the background knowledge-extraction flush, and
+  commits + pushes (never to the public template)
 
 On Claude Code, capture is fully automatic. The founder doesn't need to
-do anything.
+do anything. In the desktop app this needs a **local** Code tab session in
+this folder with **Worktree** off, and the folder trusted.
 
-**Codex CLI** now exposes a full hooks system (added since this framework
-was first written — OpenAI feature request openai/codex#17148 has shipped).
-The lifecycle events we care about — `SessionStart`, `PreCompact`, and
-`PostCompact` — are now available, alongside `PreToolUse`/`PostToolUse`/
-`UserPromptSubmit`/`Stop`. arc-starter wires Codex's `PreCompact` to the
-same capture path as Claude Code, so long sessions auto-capture each
-pre-summarization slice on both harnesses.
+**Cowork** (the desktop app's agent mode) doesn't run ARC's hooks and can't push
+to GitHub. It can read the folder and append captures to the daily log with the
+uploadable skill in `guides/cowork/arc-brain/SKILL.md`. Sync happens in the Code
+tab, at session end or in the nightly sync task. See `guides/desktop-and-cowork.md`.
 
-Two Codex-specific gaps remain:
-- **No `SessionEnd` event yet** (tracked at openai/codex#20603). Claude Code
-  captures the final transcript tail at `SessionEnd`; Codex cannot. So on
-  Codex the post-last-compaction tail of a session is not auto-captured.
-- **`Stop` fires after every turn**, not at session termination, so we
-  deliberately do NOT use `Stop` for capture — it would spawn useless work
-  every turn or require turn-count debouncing we'd rather not ship.
+**Codex** runs the hooks in `.codex/hooks.json` once the founder trusts them in
+`/hooks` (Codex asks again whenever a hook changes):
+- `SessionStart` and `PreCompact`: same as Claude Code.
+- `SessionEnd`: Codex added this event. It fires when Codex closes, when an open
+  conversation is archived or deleted, or after 30 idle minutes. ARC uses it for
+  capture only: Codex caps `SessionEnd` hooks at 3 seconds, which is enough to
+  hand off to the background flush but not for a network push.
+- `Stop` fires after every turn, so ARC deliberately does NOT use it.
 
-On Codex, capture is therefore automatic for long sessions (via `PreCompact`),
-but the founder should still run `/reflect` at the end of a working session
-to flush the final stretch into the daily log. On Claude Code, `SessionEnd`
-handles that automatically.
+On Codex, capture is therefore automatic, but pushing is not: the founder runs
+`/sync`. Because `SessionEnd` only fires when the session really ends, `/reflect`
+is still the quick way to capture the latest stretch while a Codex conversation
+stays open.
 
-If the founder is on Codex, mention this once during setup, then remind
-them at the end of a session:
-> "Quick reminder — on Codex, run `/reflect` at the end of a session to
-> capture the final stretch into your daily log. Long sessions auto-capture
-> as the context compacts; on Claude Code the whole thing is automatic."
+If the founder is on Codex, mention this once during setup:
+> "On Codex, ARC captures automatically when a session ends or compacts. To push
+> your changes to GitHub, say 'sync' (or run `/sync`)."
 
 ---
 
@@ -355,11 +359,14 @@ arc-starter/
 ├── hooks/                 ← Automation scripts (session capture, compilation)
 ├── scripts/               ← Utility scripts (compile, flush, lint, query)
 ├── extensions/active/     ← Optional Session 2 / Session 3 instruction overlays
-├── .claude/commands/      ← Workflow prompts and slash commands
+├── .claude/skills/        ← ARC workflows as skills (also slash commands)
+├── .codex/                ← Codex hooks, skills, and agents
+├── private/               ← Company mode only: local-only tier (gitignored)
 └── guides/                ← Educational reference for the founder
+    └── desktop-and-cowork.md  ← Using ARC from the Claude desktop app
 ```
 
-**Note:** CLAUDE.md and AGENTS.md contain identical instructions. If you update one, sync the changes to the other. The `.claude/commands/` files define workflows that work in any environment — as slash commands where supported, or via natural language elsewhere.
+**Note:** CLAUDE.md and AGENTS.md contain identical instructions. If you update one, sync the changes to the other. The `.claude/skills/` files define workflows that work in any environment: as slash commands and skills where supported, or via natural language elsewhere.
 
 Read installed extension instructions if they exist. If `extensions/active/` contains `.md` files, treat them as additive instructions layered on top of this starter.
 
@@ -370,7 +377,7 @@ Treat prior artifacts as workspace memory too. When relevant, consult `daily/` l
 Use `context/workspace.md` to adapt the experience:
 - If slash commands work, mention them as optional shortcuts.
 - If slash commands do not work or the founder is non-technical, default to natural language.
-- If the founder is using Codex or another environment without ARC-native slash commands, treat `.claude/commands/` as internal reference workflows.
+- If the founder is using an environment without ARC-native slash commands, treat `.claude/skills/` as internal reference workflows (Codex has its own copies in `.codex/skills/`).
 
 Use `context/setup-status.md` to resume cleanly. If setup was started but not finished, do not restart from scratch. Tell the founder what is already complete, what is missing, and continue from there.
 

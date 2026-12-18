@@ -17,6 +17,7 @@ from scripts.config import (
     PRIVATE_WIKI_INDEX,
     SCRIPTS_DIR,
     WIKI_INDEX,
+    get_daily_dirs,
     get_mode,
 )
 
@@ -164,12 +165,19 @@ def recent_activity(
     *,
     daily_dir: Path | None = None,
 ) -> str:
-    """Return short head excerpts from the most recent daily logs."""
-    logs_dir = daily_dir or DAILY_DIR
-    if not logs_dir.exists():
-        return ""
+    """Return short head excerpts from the most recent daily logs.
 
-    log_files = sorted(logs_dir.glob("*.md"), reverse=True)[:days]
+    With no explicit `daily_dir`, reads every daily folder for the current mode
+    (in company mode that includes the local-only private/daily/).
+    """
+    logs_dirs = [daily_dir] if daily_dir else get_daily_dirs()
+    candidates = [
+        path
+        for directory in logs_dirs
+        if directory.exists()
+        for path in directory.glob("*.md")
+    ]
+    log_files = sorted(candidates, key=lambda p: (p.stem, p.parent != DAILY_DIR), reverse=True)[:days]
     if not log_files:
         return ""
 

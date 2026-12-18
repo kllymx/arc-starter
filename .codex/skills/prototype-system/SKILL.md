@@ -7,9 +7,9 @@ metadata:
 
 # prototype-system
 
-Follow the same workflow as `.claude/commands/prototype-system.md`.
+Follow the same workflow as `.claude/skills/prototype-system/SKILL.md`.
 
-Read that command file first, then execute it. Create:
+Read that skill file first, then execute it. Create:
 
 - `prototypes/<system-name>/README.md`
 - one prototype artifact: `conversation-mockup.md`, `index.html`, or

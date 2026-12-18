@@ -9,7 +9,18 @@ scripts/*.log
 scripts/state.json
 scripts/last-flush.json
 scripts/session-flush-*.md
+scripts/flush-context-*.md
+scripts/*.lock
 reports/
+
+# Secrets. Keep API keys and tokens in .env, which is never committed (the
+# session-end hook runs `git add -A`, so this line is what keeps keys out of git).
+.env
+.env.*
+!.env.example
+
+# Per-person Claude Code settings (permissions you approved on your machine)
+.claude/settings.local.json
 
 # Private tier (company mode) — local-only second brain, never pushed to the
 # shared/company remote. Personal context (comp, health, candid notes, career

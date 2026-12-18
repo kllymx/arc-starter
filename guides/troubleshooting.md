@@ -8,8 +8,9 @@ If ARC is not behaving the way you expect, use this guide to get unstuck quickly
 
 That is normal in some environments.
 
-- In Claude Code environments, slash commands like `/setup` may work as shortcuts.
-- In Codex, Claude Desktop, or other environments, they may not.
+- In Claude Code (terminal, IDE, or the desktop app's Code tab), slash commands like
+  `/setup` work as shortcuts. ARC's workflows are skills in `.claude/skills/`.
+- In Codex, Cowork, or other environments, they may not.
 - You do not need slash commands to use ARC.
 
 Instead, just say things naturally:
@@ -52,6 +53,30 @@ If automated capture can't be installed on your machine, the wiki still works th
 
 If you're running ARC scripts manually for debugging and need to force the backend, set `ARC_ENVIRONMENT=Codex` or `ARC_ENVIRONMENT="Claude Code"` for that command.
 
+Session capture uses the `sonnet` model alias (the newest Sonnet) on Claude and `gpt-6-luna` on Codex. Older copies pinned `claude-sonnet-4-20250514`, which retired on June 15, 2026, so capture silently stopped; `/update-starter` fixes it. To choose a different model, set `ARC_CLAUDE_MODEL` or `ARC_OPENAI_MODEL`.
+
+Codex skips new or changed hooks until you trust them. If capture stopped on Codex after an update, open `/hooks` in Codex and trust the ARC hooks.
+
+---
+
+## Sync Isn't Happening (or It Says "origin Is the Template")
+
+ARC's hooks never pull from or push to the public arc-starter template. If your copy is still a plain clone of it, `origin` points at the template, so ARC only commits locally and logs "origin is the public arc-starter template" in `.claude/last-sync.log`.
+
+Fix: say "sync" (or `/sync`). ARC moves the template to a fetch-only `upstream` remote (`uv run python scripts/github_status.py --free-origin`) and creates your own private GitHub repo as `origin`.
+
+Other reasons a push is skipped, all logged in `.claude/last-sync.log`:
+- GitHub reports the repo as public (personal mode never auto-pushes a public repo).
+- Company mode on `main` with the `pr` strategy: commits stay local until `/sync`.
+- A pull at session start conflicted: ARC aborts the rebase and leaves your branch as it was. Run `/sync` to reconcile.
+- The hook had no saved credentials (hooks can't answer a login prompt). Run `gh auth login` and `gh auth setup-git` once.
+
+---
+
+## A `.env` File Showed Up in Git
+
+Older versions of ARC didn't gitignore `.env`, and the session-end hook commits with `git add -A`. Current versions ignore `.env` and `.env.*`, and the hook unstages them. If one is already tracked, run `git rm --cached .env` (this keeps your local file), commit, and rotate the keys if the repo was ever shared or public.
+
 ---
 
 ## I'm Using Codex
@@ -68,18 +93,24 @@ If ARC seems generic, point it back to the workspace:
 
 ---
 
-## I'm Using Claude Desktop
+## I'm Using the Claude Desktop App
 
-Claude Desktop does not support hooks, which means automated knowledge capture won't run between sessions. For the full ARC experience with automated knowledge capture, use **Claude Code** or **Codex** instead.
+Which part of the app matters. Full steps are in `guides/desktop-and-cowork.md`.
 
-If you still want to use Claude Desktop:
-- Create a Project
-- Add `CLAUDE.md`
-- Add the files in `context/`
-- Add `wiki/index.md`
-- Begin by saying "Let's set up ARC"
+**The Code tab** is Claude Code, so ARC works fully there: hooks, skills, capture, and sync.
+- Start a **local** session in your ARC folder and leave **Worktree** off.
+- Trust the folder when the app asks. Hooks don't run in an untrusted folder.
+- If the wiki context doesn't load, check that the session's folder is the ARC folder itself (the one with `CLAUDE.md`), not a parent folder.
+- **`git push` fails from the Code tab:** where Claude Code's sandbox is on (the default on managed macOS and Linux), sandboxed commands can't read saved SSH logins. Switch to HTTPS and let the GitHub CLI handle credentials: `git remote set-url origin https://github.com/<owner>/<repo>.git`, then `gh auth setup-git`.
 
-Note that the wiki will only grow through direct commands in this environment, not automatically.
+**Cowork** doesn't run ARC's hooks and can't push to GitHub.
+- Upload `guides/cowork/arc-brain/SKILL.md` as a skill (Customize > Skills > Add > Upload skill) so Cowork knows how to read the wiki and where to capture.
+- If you can't upload, your organization may have user-created skills turned off. Ask an Owner (see the checklist in `SHARING.md`).
+- Captures reach the wiki and GitHub when a Code tab session ends or the nightly sync task runs (`/nightly-sync`).
+
+**The nightly sync task stalls or doesn't run:** local scheduled tasks only run while the app is open and the computer is awake. Open the task's latest run to answer any permission prompt, set the task to **Accept edits**, and click **Run now** once to "always allow" the git and uv commands.
+
+**Plain chat** (no Code tab or Cowork) has no access to your folder. Use the Code tab instead.
 
 ---
 

@@ -10,10 +10,12 @@ Long sessions that auto-compact are handled separately by pre-compact.py
 (PreCompact event), which captures each pre-summarization slice so nothing
 is lost to the compaction summary.
 
-Codex has no SessionEnd event as of April 2026, so this script is not wired
-up on the Codex side — Codex users run /reflect manually for capture. The
-environment guard below stays in place as a safety net in case a hook is
-mis-wired.
+Codex added a SessionEnd event (it fires when Codex closes, when an open
+conversation is archived or deleted, or after 30 idle minutes), so this script
+is wired on both harnesses. Codex caps SessionEnd hooks at 3 seconds, which is
+why all the slow work happens in the detached flush.py process. The script only
+acts on a SessionEnd payload, so a hook mis-wired to a per-turn event such as
+Stop cannot spawn a flush for every exchange.
 
 The hook itself does NO API calls - only local file I/O for speed (<10s).
 The actual API work runs in the detached flush.py subprocess.
@@ -33,12 +35,6 @@ from pathlib import Path
 # Recursion guard: if we were spawned by flush.py (which calls Agent SDK,
 # which runs Claude Code, which would fire this hook again), exit immediately.
 if os.environ.get("ARC_HOOK_INVOKED"):
-    sys.exit(0)
-
-# Skip for Codex — it treats every message as a separate session,
-# which would spawn a flush for every single exchange.
-# Codex users capture knowledge via /reflect instead.
-if any(os.environ.get(k) for k in ("CODEX_CLI", "CODEX_THREAD_ID", "CODEX_MANAGED_BY_BUN", "CODEX_CI")):
     sys.exit(0)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -133,6 +129,11 @@ def main() -> None:
         logging.error("Failed to parse stdin: %s", e)
         return
 
+    event = hook_input.get("hook_event_name")
+    if event != "SessionEnd":
+        logging.info("SKIP: not a SessionEnd payload (hook_event_name=%s)", event)
+        return
+
     session_id = hook_input.get("session_id", "unknown")
     transcript_path_str = hook_input.get("transcript_path", "")
 
@@ -183,14 +184,22 @@ def main() -> None:
         "session_end",
     ]
 
-    creation_flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+    # Detach the flush so it outlives the hook: Claude Code and Codex stop a
+    # hook's process when its timeout ends, and Codex allows SessionEnd at most
+    # 3 seconds. A new session keeps flush.py out of the hook's process group.
+    detach: dict = (
+        {"creationflags": subprocess.CREATE_NO_WINDOW}
+        if sys.platform == "win32"
+        else {"start_new_session": True}
+    )
 
     try:
         subprocess.Popen(
             cmd,
+            stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
-            creationflags=creation_flags,
+            **detach,
         )
         logging.info(
             "Spawned flush.py for session %s (%d turns, %d chars)",

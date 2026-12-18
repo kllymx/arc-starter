@@ -63,11 +63,11 @@ Good first workflows:
 - Email drafting with your business context baked in
 - A weekly report or briefing
 
-### Create your first custom slash command
+### Create your first custom skill
 
-When you find yourself giving the AI the same kind of instruction repeatedly, turn it into a slash command. Create a new `.md` file in `.claude/commands/` with the instructions.
+When you find yourself giving the AI the same kind of instruction repeatedly, turn it into a skill. Ask ARC to "turn this into a skill" (`/skill-audit`), or create `.claude/skills/<name>/SKILL.md` yourself with a `name` and `description` at the top and the instructions below.
 
-Example: if you keep asking "draft a client proposal for [company]", create a `/proposal` command that includes your proposal template, tone guidelines, and what information to include.
+Example: if you keep asking "draft a client proposal for [company]", create a `/proposal` skill that includes your proposal template, tone guidelines, and what information to include.
 
 ### Explore your first MCP
 

@@ -4,15 +4,24 @@
 # Quietly commits any changes and pushes to origin.
 # Exits 0 silently in any failure case — never blocks the session.
 #
-# Claude only. Codex's Stop fires per-turn so auto-push there would
-# commit after every message. Codex users invoke /sync manually.
+# Claude only. Codex caps SessionEnd hooks at 3 seconds, too short for a
+# network push, so Codex users run /sync (by hand or as a scheduled task).
 #
 # Skipped if not a git repo. If origin missing: commits locally only.
-# If push auth fails: silently ignored (commit still succeeds).
+# If push auth fails: logged (commit still succeeds).
+#
+# Never pushes to a public remote: not to the public arc-starter template (in
+# any mode), not to an origin GitHub reports as PUBLIC, and in company mode not
+# to an origin it can't confirm is private. Never commits .env files.
 
 set +e
 
-PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$PWD}"
+# Hooks have no terminal: fail fast instead of waiting on a credential prompt
+# until the hook times out.
+export GIT_TERMINAL_PROMPT=0
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
+PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$(dirname "$SCRIPT_DIR")}"
 cd "$PROJECT_DIR" 2>/dev/null || exit 0
 
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
@@ -29,6 +38,24 @@ arc_read_setting() {
       return
     fi
   done
+}
+
+# True if the URL is the public arc-starter template: the Python config says
+# so (it honors ARC_TEMPLATE_REPO), or the URL is the canonical template. Either
+# one is enough, so a missing python3 or an older config_get.py fails safe.
+arc_is_template() {
+  python3 "$PROJECT_DIR/scripts/config_get.py" is-template "$1" >/dev/null 2>&1 && return 0
+  printf '%s' "$1" | grep -qiE 'github\.com[:/]+kllymx/arc-starter(\.git)?/*$'
+}
+
+# GitHub visibility of origin (PRIVATE / INTERNAL / PUBLIC), empty if unknown.
+# Pinned to origin's owner/repo so a public `upstream` can't be mistaken for it.
+origin_visibility() {
+  command -v gh >/dev/null 2>&1 || return 0
+  local repo
+  repo="$(git remote get-url origin 2>/dev/null | sed -E 's#^.*[:/]([^/:]+/[^/:]+)$#\1#; s#\.git$##; s#/$##')"
+  [ -n "$repo" ] || return 0
+  gh repo view "$repo" --json visibility -q .visibility 2>/dev/null
 }
 
 # Anything to commit?
@@ -63,6 +90,13 @@ COMPANY=0
 [ "$MODE" = "company" ] && COMPANY=1
 
 git add -A >>"$LOG" 2>&1
+# Never commit secrets, even in an older copy whose .gitignore predates the .env
+# rule: unstage any staged .env / .env.* file (but not .env.example).
+git diff --cached --name-only 2>/dev/null | grep -E '(^|/)\.env(\.[^/]*)?$' | grep -vE '\.env\.example$' |
+  while IFS= read -r secret; do
+    git reset -q -- "$secret" >>"$LOG" 2>&1
+    echo "[arc] left $secret out of the commit (secrets never go in git). Add it to .gitignore." >>"$LOG" 2>&1
+  done
 git commit -m "arc: $(date -u +%Y-%m-%d-%H%M)" >>"$LOG" 2>&1 || true
 
 if [ "$COMPANY" -eq 1 ] && [ "$STRATEGY" = "pr" ] \
@@ -85,18 +119,22 @@ if [ -z "$CUR_BRANCH" ]; then
   exit 0
 fi
 
-if git remote get-url origin >/dev/null 2>&1; then
+ORIGIN_URL="$(git remote get-url origin 2>/dev/null)"
+if [ -n "$ORIGIN_URL" ] && arc_is_template "$ORIGIN_URL"; then
+  # A copy cloned from the template: origin is the public starter kit. Pushing
+  # there would publish the brain (or fail for anyone but the template owner).
+  echo "[arc] origin is the public arc-starter template: committed locally, not pushed. Create your own private repo (see /sync) to back up." >>"$LOG" 2>&1
+  exit 0
+fi
+
+if [ -n "$ORIGIN_URL" ]; then
   if [ "$COMPANY" -eq 1 ]; then
     # Company mode: fail closed on the shared brain leaking — only auto-push when
     # origin is CONFIRMED private (gh pinned to origin's owner/repo so a public
     # upstream in a fork can't be mistaken for origin). If gh is missing or can't
     # determine visibility, stay safe: commits remain local and the next-session
     # sync reminder (commits ahead of origin/main) covers it.
-    VIS=""
-    if command -v gh >/dev/null 2>&1; then
-      ORIGIN_REPO="$(git remote get-url origin 2>/dev/null | sed -E 's#^.*[:/]([^/:]+/[^/:]+?)(\.git)?/?$#\1#')"
-      VIS="$(gh repo view "$ORIGIN_REPO" --json visibility -q .visibility 2>/dev/null)"
-    fi
+    VIS="$(origin_visibility)"
 
     if [ "$VIS" = "PRIVATE" ] || [ "$VIS" = "INTERNAL" ]; then
       if ! git push origin "$CUR_BRANCH" >>"$LOG" 2>&1; then
@@ -108,9 +146,12 @@ if git remote get-url origin >/dev/null 2>&1; then
       echo "[arc] could not confirm origin is private (gh missing or unavailable) — not auto-pushing to be safe. Run /sync, or install gh. Commits are safe locally." >>"$LOG" 2>&1
     fi
   else
-    # Personal mode: the founder owns their own remote — push unconditionally
-    # (unchanged from before company mode existed).
-    if ! git push origin "$CUR_BRANCH" >>"$LOG" 2>&1; then
+    # Personal mode: the founder owns their own remote. Push unless GitHub says
+    # it is PUBLIC (a personal brain belongs in a private repo). When gh is
+    # missing or can't tell, push as before.
+    if [ "$(origin_visibility)" = "PUBLIC" ]; then
+      echo "[arc] origin is PUBLIC: not auto-pushing your brain. Make the repo private, then run /sync." >>"$LOG" 2>&1
+    elif ! git push origin "$CUR_BRANCH" >>"$LOG" 2>&1; then
       echo "[arc] push of '$CUR_BRANCH' failed (see above). Commits are safe locally; run /sync to retry." >>"$LOG" 2>&1
     fi
   fi

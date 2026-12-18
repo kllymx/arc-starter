@@ -136,10 +136,26 @@ def test_session_start_hook_skips_placeholder_context() -> None:
         "session-start.sh should not inject placeholder files",
     )
 
+    # The pure-bash fallback (used when python3 is unavailable) too.
+    result = run_command("env", "ARC_SESSION_START_IMPL=bash", "bash", "hooks/session-start.sh")
+    assert_equal(
+        result.stdout.strip(),
+        "",
+        "session-start.sh bash fallback should not inject placeholder files",
+    )
+
 
 def test_structural_lint_blank_wiki() -> None:
     result = run_command("python3", "scripts/lint.py", "--structural-only")
     assert "No wiki articles found. Run /setup to build the wiki." in result.stdout
+
+
+def _hook_commands(hooks_root: dict, event: str) -> list[str]:
+    return [
+        hook["command"]
+        for entry in hooks_root["hooks"].get(event, [])
+        for hook in entry.get("hooks", [])
+    ]
 
 
 def test_hook_configs_export_runtime_env() -> None:
@@ -149,10 +165,13 @@ def test_hook_configs_export_runtime_env() -> None:
     Expected shape:
       .claude/settings.json → SessionStart, PreCompact, SessionEnd
         (NOT Stop — Stop fires per-turn, SessionEnd fires once at terminate)
-      .codex/hooks.json → SessionStart, PreCompact
-        (Codex shipped PreCompact since the original framework — openai/codex#17148.
-         Still NO Stop: it fires per-turn and would be wasted work.
-         Still NO SessionEnd: Codex has no such event yet, openai/codex#20603.)
+        Commands are anchored at ${CLAUDE_PROJECT_DIR}, and the startup
+        SessionStart command pulls BEFORE it injects context (matching hooks
+        run in parallel, so they must share one command to be ordered).
+      .codex/hooks.json → SessionStart, PreCompact, SessionEnd
+        (Codex added SessionEnd; it is capped at 3 seconds, so it only hands
+         off to the background flush and never pushes. Still NO Stop: it
+         fires per-turn and would be wasted work.)
     """
     claude_settings = json.loads((PROJECT_ROOT / ".claude" / "settings.json").read_text())
     codex_hooks = json.loads((PROJECT_ROOT / ".codex" / "hooks.json").read_text())
@@ -167,11 +186,25 @@ def test_hook_configs_export_runtime_env() -> None:
         "Stop fires per-turn and was wasteful."
     )
     for event in ("SessionStart", "PreCompact", "SessionEnd"):
-        cmd = claude_events[event][0]["hooks"][0]["command"]
-        assert "CLAUDE_CODE=1" in cmd, f"Claude {event} missing CLAUDE_CODE=1"
+        for cmd in _hook_commands(claude_settings, event):
+            assert "CLAUDE_CODE=1" in cmd, f"Claude {event} missing CLAUDE_CODE=1"
+            assert '"${CLAUDE_PROJECT_DIR}"/hooks/' in cmd, (
+                f"Claude {event} hook must be anchored at the project dir: {cmd}"
+            )
+    startup = [
+        entry["hooks"][0]["command"]
+        for entry in claude_events["SessionStart"]
+        if "startup" in entry.get("matcher", "")
+    ]
+    assert startup, "Claude SessionStart needs a startup matcher"
+    assert startup[0].index("git-pull.sh") < startup[0].index("session-start.sh"), (
+        "startup must pull before injecting context, in one command"
+    )
+    assert any("git-push.sh" in c for c in _hook_commands(claude_settings, "SessionEnd")), (
+        "Claude SessionEnd must auto-push"
+    )
 
-    # Codex: SessionStart + PreCompact. Still NO Stop (fires per-turn),
-    # still NO SessionEnd (no such event in Codex yet, openai/codex#20603).
+    # Codex: SessionStart + PreCompact + SessionEnd. Still NO Stop (fires per-turn).
     codex_events = codex_hooks["hooks"]
     assert "SessionStart" in codex_events, "Codex must have SessionStart hook"
     assert "PreCompact" in codex_events, (
@@ -180,14 +213,20 @@ def test_hook_configs_export_runtime_env() -> None:
     )
     assert "Stop" not in codex_events, (
         "Codex must NOT have a Stop hook: Stop fires per-turn, so using it for "
-        "capture is wasted work. Auto-capture rides PreCompact instead."
+        "capture is wasted work. Auto-capture rides PreCompact and SessionEnd."
     )
-    assert "SessionEnd" not in codex_events, (
-        "Codex has no SessionEnd event yet (openai/codex#20603); don't wire one."
-    )
-    for event in ("SessionStart", "PreCompact"):
-        cmd = codex_events[event][0]["hooks"][0]["command"]
-        assert "CODEX_CLI=1" in cmd, f"Codex {event} missing CODEX_CLI=1"
+    assert "SessionEnd" in codex_events, "Codex must capture at SessionEnd"
+    for entry in codex_events["SessionEnd"]:
+        for hook in entry["hooks"]:
+            assert "session-end-wrapper.sh" in hook["command"], "Codex SessionEnd runs capture"
+            assert "git-push" not in hook["command"], "Codex SessionEnd must not push (3s cap)"
+            assert int(hook.get("timeout", 1)) <= 3, "Codex caps SessionEnd hooks at 3 seconds"
+    for event in ("SessionStart", "PreCompact", "SessionEnd"):
+        for cmd in _hook_commands(codex_hooks, event):
+            assert "CODEX_CLI=1" in cmd, f"Codex {event} missing CODEX_CLI=1"
+            assert "git rev-parse --show-toplevel" in cmd, (
+                f"Codex {event} hook must resolve paths from the git root: {cmd}"
+            )
 
 
 def test_hook_timeouts_are_seconds_not_milliseconds() -> None:
@@ -217,11 +256,12 @@ def test_hook_timeouts_are_seconds_not_milliseconds() -> None:
 
 
 def test_maintenance_commands_have_skill_parity() -> None:
-    """New maintenance commands ship as BOTH a Claude command and a Codex skill,
-    so capture/maintenance works on either harness (added 2026-06-24)."""
+    """New maintenance commands ship as BOTH a Claude skill and a Codex skill,
+    so capture/maintenance works on either harness (added 2026-06-24; Claude
+    commands moved to .claude/skills/ on 2026-12-18)."""
     for name in ("garden", "link"):
-        assert (PROJECT_ROOT / ".claude" / "commands" / f"{name}.md").exists(), (
-            f"/{name} missing its Claude command (.claude/commands/{name}.md)"
+        assert (PROJECT_ROOT / ".claude" / "skills" / name / "SKILL.md").exists(), (
+            f"/{name} missing its Claude skill (.claude/skills/{name}/SKILL.md)"
         )
         assert (PROJECT_ROOT / ".codex" / "skills" / name / "SKILL.md").exists(), (
             f"/{name} missing its Codex skill (.codex/skills/{name}/SKILL.md)"
@@ -247,10 +287,15 @@ def test_company_mode_wiring() -> None:
     assert "private/" in gitignore, "private/ must be gitignored (company-mode boundary)"
     assert ".firecrawl/" in gitignore, ".firecrawl/ must be gitignored"
 
-    # New commands ship as BOTH a Claude command and a Codex skill.
+    # Secrets and per-person settings must be gitignored too (the session-end
+    # hook runs `git add -A`).
+    for rule in (".env", ".env.*", "!.env.example", ".claude/settings.local.json"):
+        assert rule in gitignore.splitlines(), f"{rule} must be in .gitignore"
+
+    # New commands ship as BOTH a Claude skill and a Codex skill.
     for name in ("upgrade-to-company", "promote", "reconcile", "join-company"):
-        assert (PROJECT_ROOT / ".claude" / "commands" / f"{name}.md").exists(), (
-            f"/{name} missing its Claude command (.claude/commands/{name}.md)"
+        assert (PROJECT_ROOT / ".claude" / "skills" / name / "SKILL.md").exists(), (
+            f"/{name} missing its Claude skill (.claude/skills/{name}/SKILL.md)"
         )
         assert (PROJECT_ROOT / ".codex" / "skills" / name / "SKILL.md").exists(), (
             f"/{name} missing its Codex skill (.codex/skills/{name}/SKILL.md)"
@@ -278,6 +323,51 @@ def test_document_types_sync_intact() -> None:
     assert ignored.returncode != 0, "imports/ must not be gitignored — documents must sync"
 
 
+def _frontmatter(path: Path) -> dict[str, str]:
+    """Top-level keys of a SKILL.md YAML header. Stdlib only, so it also flags
+    the unquoted `key: value: more` lines that break real YAML parsers."""
+    text = path.read_text(encoding="utf-8")
+    assert text.startswith("---\n"), f"{path} must start with YAML frontmatter"
+    header = text[4:text.index("\n---\n", 4)]
+    keys: dict[str, str] = {}
+    for line in header.splitlines():
+        if not line.strip():
+            continue
+        key, _, value = line.strip().partition(":")
+        value = value.strip()
+        quoted = value[:1] in ('"', "'") and value[-1:] == value[:1]
+        assert quoted or ": " not in value, f"{path}: quote the value of {key!r}"
+        if not line.startswith((" ", "\t")):
+            keys[key] = value.strip("\"'")
+    return keys
+
+
+def test_skills_have_valid_frontmatter() -> None:
+    """Claude Code merged custom commands into skills: every ARC workflow is
+    .claude/skills/<name>/SKILL.md with a matching name and a description, and
+    the old .claude/commands/ folder is gone. Codex skills follow the same
+    shape, and every Codex skill has a Claude counterpart."""
+    assert not (PROJECT_ROOT / ".claude" / "commands").exists(), (
+        ".claude/commands/ was migrated to .claude/skills/"
+    )
+    claude = sorted((PROJECT_ROOT / ".claude" / "skills").glob("*/SKILL.md"))
+    codex = sorted((PROJECT_ROOT / ".codex" / "skills").glob("*/SKILL.md"))
+    assert len(claude) >= 25, f"expected the ARC skills, found {len(claude)}"
+    for path in claude + codex:
+        keys = _frontmatter(path)
+        assert_equal(keys.get("name"), path.parent.name, f"{path} name")
+        assert keys.get("description"), f"{path} needs a description"
+    claude_names = {p.parent.name for p in claude}
+    for path in codex:
+        assert path.parent.name in claude_names, f"Codex skill {path.parent.name} has no Claude skill"
+
+    # The Cowork skill is uploaded to claude.ai, which accepts only a few
+    # frontmatter fields; ARC's uses just name + description.
+    cowork = PROJECT_ROOT / "guides" / "cowork" / "arc-brain" / "SKILL.md"
+    assert_equal(set(_frontmatter(cowork)), {"name", "description"}, "Cowork skill frontmatter")
+    assert "!`" not in cowork.read_text(), "Cowork replaces ! shell lines; don't use them"
+
+
 def test_new_scripts_importable() -> None:
     """The new retrieval/maintenance modules import cleanly (no syntax/import
     errors) and are import-side-effect-free. Behavior is covered by each
@@ -294,6 +384,7 @@ def test_new_scripts_importable() -> None:
         "scripts.scaffold_private",
         "scripts.github_status",
         "scripts.config_get",
+        "scripts.starter_update",
     ):
         importlib.import_module(mod)
 
@@ -312,6 +403,7 @@ def main() -> None:
         test_maintenance_commands_have_skill_parity,
         test_company_mode_wiring,
         test_document_types_sync_intact,
+        test_skills_have_valid_frontmatter,
         test_new_scripts_importable,
     ]
 

@@ -1,11 +1,21 @@
 #!/bin/bash
-# ARC Session Start Hook (bash fallback)
+# ARC Session Start Hook
 #
 # Injects lean session context: overview + memory + index navigation +
-# recent daily heads. Pure bash — no Python dependency beyond JSON escape.
+# recent daily heads. Runs hooks/session-start.py (stdlib only, the same
+# selection logic the scripts use) when python3 works; the pure-bash version
+# below is the fallback for machines without python3.
+# ARC_SESSION_START_IMPL=bash forces the fallback (used by the tests).
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+
+if [ "${ARC_SESSION_START_IMPL:-python}" != "bash" ] && command -v python3 >/dev/null 2>&1; then
+  if py_out="$(python3 "$SCRIPT_DIR/session-start.py" 2>/dev/null)"; then
+    [ -n "$py_out" ] && printf '%s\n' "$py_out"
+    exit 0
+  fi
+fi
 
 # Lane-local caps (aligned with scripts/context_select.py)
 OVERVIEW_MAX=2000
@@ -129,14 +139,9 @@ daily_head_excerpt() {
 }
 
 recent_activity() {
-  local daily_dir="$1"
   local activity=""
   local total=0
   local count=0
-
-  if [ ! -d "$daily_dir" ]; then
-    return
-  fi
 
   while IFS= read -r file; do
     [ -n "$file" ] || continue
@@ -156,7 +161,8 @@ recent_activity() {
     fi
     activity="${activity}${block}"
     total=$((total + block_len + 2))
-  done < <(ls -1r "$daily_dir"/*.md 2>/dev/null)
+  done < <(for dir in "$@"; do ls -1 "$dir"/*.md 2>/dev/null; done \
+    | awk -F/ '{print $NF "\t" $0}' | sort -r | cut -f2-)
 
   printf '%s' "$activity"
 }
@@ -204,9 +210,13 @@ if [ -n "$nav" ]; then
   parts="${parts}## Wiki Index\n\n${nav}\n\n---\n\n"
 fi
 
-# 4. Recent daily heads
-daily_dir="$PROJECT_ROOT/daily"
-activity="$(recent_activity "$daily_dir")"
+# 4. Recent daily heads (company mode also keeps logs in the local private/daily/)
+daily_dirs=("$PROJECT_ROOT/daily")
+if grep -Eqi '^\s*-?\s*Mode:\s*company\b' \
+    "$PROJECT_ROOT/context/sharing.md" "$PROJECT_ROOT/context/workspace.md" 2>/dev/null; then
+  daily_dirs+=("$PROJECT_ROOT/private/daily")
+fi
+activity="$(recent_activity "${daily_dirs[@]}")"
 if [ -n "$activity" ]; then
   parts="${parts}## Recent Session Logs\n\n${activity}"
 fi

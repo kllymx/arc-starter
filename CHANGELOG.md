@@ -1,9 +1,95 @@
 # Changelog
 
 Updates to the arc-starter framework. Your `context/`, `daily/`, `wiki/`,
-and `imports/` folders are never touched by updates. See
-`.claude/commands/update-starter.md` (or the equivalent Codex skill) for
+`imports/`, and `private/` folders are never touched by updates. See
+`.claude/skills/update-starter/SKILL.md` (or the equivalent Codex skill) for
 the safe-update contract.
+
+---
+
+## [2026-12-18] Current Claude Code, the Claude desktop app, and safer updates
+
+> **Run the update twice.** If your copy is older than this entry, the first run uses
+> your old update-starter, which doesn't know about this version's new steps. Run
+> "update arc-starter" again right after: the second run (the new update-starter)
+> adds the `.gitignore` secret rules, merges `SHARING.md`, and removes the old
+> `.claude/commands/` files that are now skills. Codex users: open `/hooks` and trust
+> the updated ARC hooks afterwards.
+
+Brings ARC up to date with current Claude Code and Codex, makes the Claude desktop
+app a supported way to run ARC (fully in the Code tab, read-and-capture in Cowork),
+and fixes how copies cloned from the template update and upgrade to a company brain.
+
+### Changed
+
+- **Commands are skills.** Claude Code merged custom commands into skills, so every
+  workflow moved from `.claude/commands/<name>.md` to `.claude/skills/<name>/SKILL.md`
+  with `name` and `description` frontmatter. `/setup`, `/sync`, and the rest work as
+  before. Eight workflows that had no description now have one, and `argument-hint`
+  values are quoted so the YAML parses.
+- **Hooks (`.claude/settings.json`).** Commands are anchored at
+  `"${CLAUDE_PROJECT_DIR}"`, so they work from any working directory. At startup and
+  resume the pull runs before the context is loaded, in one command (matching hooks
+  run in parallel, so the old setup could load the wiki before the pull finished).
+  `/clear` and compaction reload the context without pulling. Added the settings
+  `$schema` and status messages.
+- **Codex hooks (`.codex/hooks.json`).** Paths resolve from the git root. Codex now has
+  a `SessionEnd` event, so ARC captures there too; Codex caps it at 3 seconds, so it
+  only hands off to the background flush and never pushes (use `/sync`).
+- **Session capture models.** Capture now uses the `sonnet` alias (Claude Code
+  resolves it to the newest Sonnet) and `gpt-6-luna` on the OpenAI path. The old pinned
+  `claude-sonnet-4-20250514` retired on June 15, 2026, so capture had been failing
+  since then; `gpt-4o` shuts down on January 14, 2027. Override with
+  `ARC_CLAUDE_MODEL` / `ARC_OPENAI_MODEL`.
+- **`claude-agent-sdk` 0.2.199** in `uv.lock` (bundles Claude Code 2.1.352, which
+  resolves `sonnet` to Sonnet 5.5).
+- **`/update-starter` reads from the template, never your own repo.** It finds or adds
+  a fetch-only `upstream` remote for the public template (`github_status.py
+  --template-remote`), keeps a backup of local changes without moving them
+  (`git stash create` + `store` instead of `stash push`), merges `SHARING.md`, appends
+  missing `.gitignore` rules, and removes retired framework files only when they are
+  unchanged copies (`scripts/starter_update.py`).
+- **Company upgrade starts clean.** `/upgrade-to-company` switches company mode on
+  before touching remotes, moves a template `origin` to a fetch-only `upstream`
+  (`--free-origin`), sets `gh repo set-default`, checks visibility with an explicit
+  `-R`, classifies `daily/` and `imports/` too, and pushes a single snapshot commit
+  (`--snapshot-main`). Your personal-mode history stays on a local
+  `arc-personal-history-<date>` branch.
+- **Daily logs are private in company mode.** New session logs go to the local-only
+  `private/daily/`; compile, session start, and retrieval read both folders.
+- **`/sync` and `/join-company`** read `Mode` from `context/sharing.md`, pass
+  `-R <owner>/<repo>` to `gh`, never push to the template, and handle unattended runs.
+  After rebasing your own `arc/<slug>` branch, `/sync` pushes it with
+  `--force-with-lease` (a plain push was rejected once the branch had been pushed).
+
+### Added
+
+- **Claude desktop app support.** `guides/desktop-and-cowork.md` covers the Code tab
+  (full ARC), Cowork (read and capture), and a nightly sync task.
+- **`/nightly-sync`**: an unattended compile + sync skill for a local scheduled task in
+  the Code tab. It never merges or force-pushes.
+- **Cowork skill** at `guides/cowork/arc-brain/SKILL.md`, ready to upload to a Claude
+  account (name and description frontmatter only).
+- **Team and Enterprise plan checklist** in `SHARING.md` (connectors, feedback and
+  training, skills, Cowork, artifacts), with links to Claude's docs.
+- **Tests:** `scripts/test_template_and_sync.py` (template detection, hook guards,
+  snapshot, session-end gating, update helpers) and smoke checks for skill frontmatter
+  and the Codex `SessionEnd` hook.
+
+### Fixed
+
+- `.env` files are gitignored, and the session-end hook never commits one even in an
+  older copy whose `.gitignore` lacks the rule. Older versions could commit `.env` (see
+  troubleshooting).
+- A copy cloned from the template no longer auto-pulls template updates into your
+  branch at session start, and never tries to push to the template.
+- The session-start pull never leaves a rebase in progress: a conflicting pull is
+  aborted and left for `/sync`.
+- Hooks fail fast instead of waiting on a git credential prompt.
+- `session-end.py` acts only on `SessionEnd` payloads, so a hook mis-wired to a per-turn
+  event can't spawn a flush every turn.
+- Removed a demo folder that an automatic sync had pushed into the template.
+- A date-dependent assertion in `scripts/test_garden.py`.
 
 ---
 

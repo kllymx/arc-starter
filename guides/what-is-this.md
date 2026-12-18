@@ -87,7 +87,7 @@ This is the most important file. It's the instruction set that shapes everything
 
 ### Slash commands
 
-Pre-written prompts stored in `.claude/commands/`. When you type `/setup` or `/brainstorm`, the AI reads the corresponding file and follows the instructions. You can create your own by adding new markdown files.
+Pre-written workflows stored as skills in `.claude/skills/` (one folder per workflow, each with a `SKILL.md`). When you type `/setup` or `/brainstorm`, or just ask in plain language, the AI reads the matching skill and follows the instructions. Codex has its own copies in `.codex/skills/`. You can create your own: ask ARC to "turn this into a skill".
 
 ### The imports folder
 

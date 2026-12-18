@@ -40,8 +40,13 @@ company mode, new auto-captured knowledge lands in `private/wiki/` first and onl
 reaches the shared `wiki/` when you run `/promote`.
 
 Layout mirrors the shared wiki: `wiki/concepts/`, `wiki/connections/`, `wiki/qa/`,
-plus `context/` for private snapshot notes, and `imports/` for documents you want
-ARC to read but NOT sync to the team (drop a file there and ask ARC to ingest it).
+plus `context/` for private snapshot notes, `daily/` for your own session logs
+(company mode writes them here so raw session notes never reach teammates), and
+`imports/` for documents you want ARC to read but NOT sync to the team (drop a
+file there and ask ARC to ingest it).
+
+This folder is never backed up by git. Copy it somewhere safe yourself if you need
+a backup.
 
 Never put real secrets (API keys, passwords) even here — use `.env`.
 """
@@ -72,6 +77,7 @@ def scaffold_private() -> list[str]:
     created: list[str] = []
 
     private_imports_dir = PRIVATE_DIR / "imports"
+    private_daily_dir = PRIVATE_DIR / "daily"
     for directory in (
         PRIVATE_DIR,
         PRIVATE_WIKI_DIR,
@@ -79,6 +85,7 @@ def scaffold_private() -> list[str]:
         PRIVATE_CONNECTIONS_DIR,
         PRIVATE_QA_DIR,
         PRIVATE_CONTEXT_DIR,
+        private_daily_dir,
         private_imports_dir,
     ):
         directory.mkdir(parents=True, exist_ok=True)
@@ -91,6 +98,7 @@ def scaffold_private() -> list[str]:
         PRIVATE_CONNECTIONS_DIR / ".gitkeep": "",
         PRIVATE_QA_DIR / ".gitkeep": "",
         PRIVATE_CONTEXT_DIR / ".gitkeep": "",
+        private_daily_dir / ".gitkeep": "",
         private_imports_dir / ".gitkeep": "",
     }
     for path, content in files.items():

@@ -11,6 +11,8 @@ Usage:
     python3 scripts/config_get.py mode      # personal | company
     python3 scripts/config_get.py sync      # pr | direct
     python3 scripts/config_get.py branch    # arc/<slug>
+    python3 scripts/config_get.py is-template <url>   # exit 0 if <url> is the
+                                                       # public arc-starter template
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ from scripts.config import (  # noqa: E402
     get_mode,
     get_sync_strategy,
     get_user_branch,
+    is_template_url,
 )
 
 
@@ -36,9 +39,11 @@ def main(argv: list[str] | None = None) -> int:
         print(get_sync_strategy())
     elif key == "branch":
         print(get_user_branch())
+    elif key == "is-template":
+        return 0 if len(args) > 1 and is_template_url(args[1]) else 1
     else:
-        print("usage: config_get.py mode|sync|branch", file=sys.stderr)
-        return 1
+        print("usage: config_get.py mode|sync|branch|is-template <url>", file=sys.stderr)
+        return 2
     return 0
 
 

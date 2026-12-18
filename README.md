@@ -13,8 +13,9 @@ Open it in your AI tool, answer a few questions, and you get a workspace that ha
 learned how your business works. From then on you stop re-explaining yourself, and
 every conversation adds to a knowledge base that compounds over time.
 
-It works for both technical and non-technical founders, in Claude Code, Cursor,
-Codex, and Claude Desktop.
+It works for both technical and non-technical founders, in Claude Code (terminal,
+IDE, or the Code tab of the Claude desktop app), Cursor, and Codex. Cowork in the
+desktop app can read it and add notes too.
 
 ---
 
@@ -82,9 +83,15 @@ The full team playbook lives in [`SHARING.md`](SHARING.md).
 - **Codex**: open the folder, say "let's set up" in plain language.
 - **Claude Code in the terminal**: `cd` into the folder, run `claude`, say "let's set
   up".
+- **Claude desktop app**: open the **Code** tab, start a local session in the folder
+  (leave **Worktree** off), say "let's set up". The Code tab is Claude Code, so
+  everything works the same as in the terminal.
 
-> **Claude Desktop** works for conversation, but the automatic capture that grows the
-> wiki needs Claude Code or Codex.
+> **Cowork** (the desktop app's agent mode) can read your ARC folder and capture notes
+> with a small skill you upload, but the automatic capture and GitHub sync run in the
+> Code tab, Claude Code, or Codex. See
+> [`guides/desktop-and-cowork.md`](guides/desktop-and-cowork.md), including a nightly
+> sync task that closes the loop.
 
 **3. That's it.** The agent will:
 
@@ -101,7 +108,8 @@ You can pick **quick setup** (about 15 minutes) or **deep setup** (about 30).
 
 > **A note on permissions:** the first time you open the project, your AI tool may ask
 > you to approve the project's hooks. Approve them. That's what lets ARC capture
-> knowledge and stay current in the background.
+> knowledge and stay current in the background. Codex asks again whenever an update
+> changes a hook (open `/hooks` to review them).
 
 ---
 
@@ -146,6 +154,13 @@ version. ARC understands both.
 | `/link` | "add wikilinks" | Proposes verified links and maps of content |
 | `/consolidate` | "clean up the wiki" | Heavier merge/prune pass; drafts for review |
 
+**Keeping ARC current**
+
+| Command | Or just say... | What it does |
+|---|---|---|
+| `/update-starter` | "update arc-starter" | Pulls the latest framework from the template; never touches your notes |
+| `/nightly-sync` | "set up a nightly sync" | Daily compile + sync from a scheduled task in the desktop app's Code tab |
+
 **Sharing with a team (company mode)**
 
 | Command | Or just say... | What it does |
@@ -167,11 +182,13 @@ ARC is careful about the line between your personal notes and the company's:
 
 - A `private/` folder on your machine is **local only**. It is never shared, even in
   company mode. Personal finances, candid notes, half-formed ideas live here.
-- In company mode, new captures land in your private folder first. Nothing reaches
-  the team until you say **"promote this"**, which double-checks for sensitive content
-  before sharing.
+- In company mode, new captures and your raw session logs land in your private
+  folder first. Nothing reaches the team until you say **"promote this"**, which
+  double-checks for sensitive content before sharing.
+- When you upgrade to company mode, the shared repo starts from a clean snapshot, so
+  your personal history (and old drafts of notes you kept private) never reaches it.
 - Real secrets (API keys, passwords) never belong in the wiki at all. Use a `.env`
-  file.
+  file. It is gitignored, so ARC never commits it.
 
 ---
 
@@ -185,9 +202,13 @@ You don't need this to use ARC, but if you're curious:
 - **Capture is automatic, via hooks.** At session start ARC loads a lean summary so
   the AI is oriented without bloat. During and at the end of a session it captures
   what was discussed, and compiles it into wiki notes. This works in Claude Code
-  (fullest support) and Codex; Claude Desktop is conversation-only.
-- **Everything ships in the repo.** Hooks, commands, and scripts are all included, so
+  (terminal, IDE, and the desktop app's Code tab) and Codex. Cowork can read and
+  capture, but doesn't run the hooks or sync.
+- **Everything ships in the repo.** Hooks, skills, and scripts are all included, so
   a fresh clone works out of the box after setup.
+- **Updates come from the template, never your own repo.** `/update-starter` fetches
+  from the public arc-starter template through a fetch-only `upstream` remote, and
+  ARC's hooks never push to the template.
 
 Want to check the workspace is healthy? Run `uv run python scripts/smoke_test.py`.
 
@@ -207,8 +228,8 @@ arc-starter/
 ├── imports/                # Drop documents here to ingest
 ├── hooks/                  # Automatic capture + sync
 ├── scripts/                # Compile, retrieve, maintain, sync helpers
-├── .claude/                # Claude Code settings, slash commands
-├── .codex/                 # Codex config, skills
+├── .claude/                # Claude Code settings and skills (the slash commands)
+├── .codex/                 # Codex hooks, skills, agents
 └── guides/                 # Plain-English reference material
 ```
 
@@ -222,6 +243,8 @@ arc-starter/
 - **skills-explained.md** / **mcps-explained.md** — Extending ARC
 - **context-hygiene.md** / **wiki-retrieval.md** — Keeping it lean and finding things
 - **troubleshooting.md** / **next-steps.md** — When you're stuck or ready for more
+- **desktop-and-cowork.md**: Using ARC from the Claude desktop app (Code tab and Cowork)
+- **update-prompt.md**: How framework updates work, step by step
 
 And [`SHARING.md`](SHARING.md) for everything about running ARC as a shared company
 brain.
