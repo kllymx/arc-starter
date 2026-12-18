@@ -71,6 +71,10 @@ OPENAI_MODEL = os.environ.get("ARC_OPENAI_MODEL", "gpt-6-luna")
 # them into the daily log, and ARC's own hooks fire inside the background call.
 CLAUDE_ISOLATION_ARGS: dict[str, str | None] = {"safe-mode": None}
 
+# Which backend and model the last llm_summarize call used, for the health
+# record (scripts/health.py) that /doctor reports.
+LAST_CALL: dict[str, str] = {}
+
 # The public arc-starter template. Most copies start as a clone of it, so
 # `origin` may point here until the founder adds their own remote. Framework
 # updates come FROM the template (/update-starter); nothing is ever pushed TO it.
@@ -346,8 +350,11 @@ async def llm_summarize(text: str, system_prompt: str) -> str:
     if backend["type"] == "openai":
         try:
             return await _openai_summarize(text, system_prompt, backend["model"])
-        except Exception:
+        except Exception as e:
             # Fallback to Claude Agent SDK if OpenAI API key isn't set
+            import logging
+
+            logging.warning("OpenAI capture unavailable (%s); using Claude instead", e)
             return await _claude_summarize(text, system_prompt, CLAUDE_MODEL)
     else:
         return await _claude_summarize(text, system_prompt, backend["model"])
@@ -386,6 +393,7 @@ async def _claude_summarize(text: str, system_prompt: str, model: str) -> str:
                     error = error or f"{msg.error}: {' '.join(texts)[:300]}"
                     continue
                 messages.extend(texts)
+                LAST_CALL.update(backend="claude", model=str(msg.model))
             elif isinstance(msg, ResultMessage) and msg.is_error:
                 error = error or str(msg.result or msg.subtype)[:300]
     except Exception:
@@ -409,4 +417,5 @@ async def _openai_summarize(text: str, system_prompt: str, model: str) -> str:
         ],
         max_completion_tokens=4096,
     )
+    LAST_CALL.update(backend="openai", model=str(response.model or model))
     return response.choices[0].message.content

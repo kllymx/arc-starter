@@ -40,6 +40,11 @@ That verifies the agent is actually reading the wiki.
 
 ## Automated Knowledge Capture Isn't Working
 
+Start by saying **"check ARC"** (`/doctor`, or `uv run python scripts/doctor.py`). It
+reports whether the hooks are installed and trusted, when capture and compile last
+worked, whether the capture model answers, and what to fix. ARC also adds a short
+"ARC health" note at session start when capture or compile has failed recently.
+
 ARC should install automated capture during first setup. If it didn't work:
 
 1. **Check if `.venv` exists** in the project root. If not, dependencies weren't installed.

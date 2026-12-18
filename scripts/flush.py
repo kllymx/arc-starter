@@ -292,13 +292,19 @@ def run_flush_pipeline(
         logging.info("Distill-only complete for session %s", session_id)
         return 0
 
+    from scripts import health
+    from scripts.config import LAST_CALL
+
     if "FLUSH_OK" in response:
         logging.info("Result: FLUSH_OK — nothing worth saving")
+        health.record("capture", "ok", **LAST_CALL)
     elif "FLUSH_ERROR" in response:
         logging.error("Result: %s", response)
+        health.record("capture", "error", response.replace("FLUSH_ERROR:", "").strip())
     else:
         logging.info("Result: saved to daily log (%d chars)", len(response))
         append_to_daily_log(response, "Session", session_id=session_id)
+        health.record("capture", "ok", **LAST_CALL)
 
     save_flush_state({"session_id": session_id, "timestamp": time.time()})
     context_file.unlink(missing_ok=True)

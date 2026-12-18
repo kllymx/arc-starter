@@ -188,6 +188,7 @@ Each one is a skill in `.claude/skills/<name>/SKILL.md` (and `.codex/skills/` fo
 | `/consolidate` | "consolidate the wiki", "merge duplicates", "clean up knowledge" | Three-phase wiki cleanup pipeline. Drafts proposed merges, edits, prunes for your review before applying. |
 | `/sync` | "push my changes", "sync to github", "save to github" | Pull, commit, and push ARC changes to your own repo. Runs automatically at session end in Claude Code (terminal, IDE, desktop Code tab); manual on Codex and Cowork. |
 | `/nightly-sync` | "set up a nightly sync", "schedule ARC sync" | Unattended end-of-day compile + sync for a local scheduled task in the desktop app's Code tab. Never merges or force-pushes. |
+| `/doctor` | "check ARC", "is ARC working", "ARC doctor" | Checks ARC itself: hooks and folder trust, last capture and compile, the capture model, sync, remote privacy, `.env`, and the starter version. Offers fixes. |
 | `/business-snapshot` | "show me what ARC knows", "make a business snapshot", "generate an HTML summary" | Creates a visual HTML report from ARC context, separating founder/operator context from company-relevant signals. |
 | `/ai-leverage-brief` | "what AI system should I build next", "how should we use AI internally", "company AI brief" | Classifies the next path: personal leverage, one collaborator, shared knowledge, internal tool, or defer. |
 | `/prototype-system` | "prototype this system", "make a Slack mockup", "make an internal tool mockup" | Builds the first believable interaction or interface for a proposed AI system. |
@@ -309,7 +310,13 @@ we use:
   commits + pushes (never to the public template)
 
 On Claude Code, capture is fully automatic. The founder doesn't need to
-do anything. In the desktop app this needs a **local** Code tab session in
+do anything.
+
+**Health notice.** Every capture and compile records its result in
+`scripts/health.json` (local, gitignored). When capture or compile failed recently,
+or nothing has been captured for a week while ARC was in use, SessionStart adds a
+short `## ARC health` section to the context. Tell the founder in one sentence and
+offer `/doctor`, which finds the cause. In the desktop app this needs a **local** Code tab session in
 this folder with **Worktree** off, and the folder trusted.
 
 **Cowork** (the desktop app's agent mode) doesn't run ARC's hooks and can't push

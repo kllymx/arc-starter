@@ -42,6 +42,7 @@ DAILY_DIR = ROOT / "daily"
 SCRIPTS_DIR = ROOT / "scripts"
 sys.path.insert(0, str(ROOT))
 
+from scripts import health  # noqa: E402
 from scripts.transcript import extract_conversation_context  # noqa: E402
 
 logging.basicConfig(
@@ -77,6 +78,7 @@ def main() -> None:
     transcript_path_str = hook_input.get("transcript_path", "")
 
     logging.info("SessionEnd hook fired: session=%s", session_id)
+    health.record("session_end", "ran")
 
     if not transcript_path_str or not isinstance(transcript_path_str, str):
         logging.info("SKIP: no transcript path")
@@ -144,8 +146,10 @@ def main() -> None:
             "Spawned flush.py for session %s (%d turns, %d chars)",
             session_id, turn_count, len(context),
         )
+        health.record("capture", "started")
     except Exception as e:
         logging.error("Failed to spawn flush.py: %s", e)
+        health.record("capture", "error", f"could not start the capture: {e}")
 
 
 if __name__ == "__main__":
