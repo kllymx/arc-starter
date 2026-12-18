@@ -1,0 +1,38 @@
+name: Plugin prototype
+
+on:
+  pull_request:
+    paths:
+      - ".claude-plugin/**"
+      - "plugins/**"
+      - "examples/**"
+      - ".github/workflows/plugin-prototype.yml"
+
+jobs:
+  plugin:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@2.1.352
+
+      - name: Validate the plugin and the marketplace
+        run: |
+          claude plugin validate --strict plugins/arc
+          claude plugin validate --strict .
+
+      - name: Run the plugin tests
+        run: python3 plugins/arc/scripts/test_plugin.py

@@ -31,7 +31,7 @@ merge that branch themselves (personal mode) or through a PR (company mode).
 
 rollback undoes apply: before the merge it switches back and deletes the
 branch; after the merge it reverts the migration commit (a new commit, safe on
-pushed history). Runtime state moved into .arc/ is copied back either way.
+pushed history). Runtime state moved into .arc/ is moved back either way.
 
 Stdlib + git only.
 """
@@ -279,7 +279,7 @@ def cmd_apply(brain: Path, marketplace: dict, install: bool) -> int:
     for src, dst in plan["runtime_state"]:
         target = brain / dst
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(brain / src, target)
+        shutil.move(str(brain / src), str(target))
 
     if plan["remove"]:
         git(brain, "rm", "-q", "--", *plan["remove"])
@@ -335,10 +335,11 @@ def cmd_apply(brain: Path, marketplace: dict, install: bool) -> int:
     for path, count in sorted(carried.items()):
         print(f"{path}: {count} of your own sections carried over.")
 
+    location = marketplace.get("path") or marketplace.get("repo") or marketplace.get("url", "")
+    if marketplace.get("ref"):
+        location += f"#{marketplace['ref']}"
     commands = [
-        ["claude", "plugin", "install", "arc", "--marketplace",
-         marketplace.get("path") or marketplace.get("repo") or marketplace.get("url", ""),
-         "--scope", "project"],
+        ["claude", "plugin", "install", "arc", "--marketplace", location, "--scope", "project"],
     ]
     if install and shutil.which("claude"):
         for command in commands:
@@ -375,8 +376,11 @@ def cmd_rollback(brain: Path) -> int:
     for src, dst in record.get("runtime_state", []):
         if (brain / dst).is_file() and not (brain / src).exists():
             (brain / src).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(brain / dst, brain / src)
+            shutil.move(str(brain / dst), str(brain / src))
     record_path.rename(record_path.with_name(f"migration-rolled-back-{record['time']}.json"))
+    # The pre-plugin layout doesn't know .arc/. Ignore the whole folder so the
+    # old session-end hook (git add -A) never commits what is left in it.
+    (brain / ".arc" / ".gitignore").write_text("*\n", encoding="utf-8")
     print(f"The backup tag {record['tag']} stays until you delete it.")
     if shutil.which("claude"):
         print("If the plugin was installed for this brain: claude plugin uninstall arc@arc-starter --scope project")
@@ -441,10 +445,14 @@ def main(argv: list[str] | None = None) -> int:
     marketplace = DEFAULT_MARKETPLACE
     if args.marketplace:
         source = args.marketplace
-        if Path(source).expanduser().is_dir():
+        if re.match(r"^(https?|ssh)://|^git@", source):
+            url, _, ref = source.partition("#")
+            marketplace = {"source": "git", "url": url, **({"ref": ref} if ref else {})}
+        elif Path(source).expanduser().is_dir():
             marketplace = {"source": "directory", "path": str(Path(source).expanduser().resolve())}
         else:
-            marketplace = {"source": "github", "repo": source}
+            repo, _, ref = source.partition("#")
+            marketplace = {"source": "github", "repo": repo, **({"ref": ref} if ref else {})}
     return cmd_apply(brain, marketplace, install=not args.no_install)
 
 
