@@ -7,6 +7,46 @@ the safe-update contract.
 
 ---
 
+## [2026-12-18] Capture reads the conversation, not the instructions
+
+Found in a live test with Claude Code 2.1.346 and Codex 0.177.4.
+
+### Fixed
+
+- **Capture summarized injected context instead of the conversation.** Claude Code
+  now writes each API request into the session transcript (SessionStart context,
+  `CLAUDE.md` files, skill lists, system reminders) as a user-role entry, and Codex
+  writes `AGENTS.md` and environment details as user messages. The session-end and
+  pre-compact hooks read those as if the person had said them, so a short session
+  filled the 15,000-character capture window with instructions, and the daily log
+  could repeat a person's global instructions or tool settings. Both hooks now read
+  only what the person and the agent said (`scripts/transcript.py`), and a
+  one-question session is below the capture threshold again.
+- **Background model calls ran with the person's whole setup.** The current Claude
+  Agent SDK loads every settings source by default, so the capture call and the
+  wiki compile loaded the person's global `CLAUDE.md`, plugins, skills, MCP servers,
+  and hooks (ARC's own hooks fired inside the compile). Both now start Claude Code in
+  safe mode: login and model settings work as usual, customizations stay out. The
+  capture call has no tools.
+- **Failed capture calls are failures.** An expired login or a retired model comes
+  back from the SDK as an assistant message carrying an error. Capture now raises on
+  that message itself (rather than relying on the SDK version to raise), so the
+  failure is logged as `FLUSH_ERROR` and the error text can never become a summary.
+
+### Changed
+
+- **The background compile commits and pushes its result.** Capture and compile
+  finish after the session-end push, so their output used to wait for the next
+  session to end. The compile that capture starts now runs `hooks/git-push.sh`
+  when it finishes (`compile.py --sync`), with all of that hook's guards. This
+  applies on Codex too, where the 3-second session-end limit rules out a push.
+- **CI runs every `scripts/test_*.py`**, not just the smoke test.
+
+If an older daily log mentions your global instructions, tool settings, or MCP
+servers, that text came from this bug; delete those lines.
+
+---
+
 ## [2026-12-18] Current Claude Code, the Claude desktop app, and safer updates
 
 > **Run the update twice.** If your copy is older than this entry, the first run uses

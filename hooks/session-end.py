@@ -40,6 +40,9 @@ if os.environ.get("ARC_HOOK_INVOKED"):
 ROOT = Path(__file__).resolve().parent.parent
 DAILY_DIR = ROOT / "daily"
 SCRIPTS_DIR = ROOT / "scripts"
+sys.path.insert(0, str(ROOT))
+
+from scripts.transcript import extract_conversation_context  # noqa: E402
 
 logging.basicConfig(
     filename=str(SCRIPTS_DIR / "flush.log"),
@@ -48,71 +51,7 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
 )
 
-MAX_TURNS = 30
-MAX_CONTEXT_CHARS = 15_000
 MIN_TURNS_TO_FLUSH = 3
-
-
-def extract_conversation_context(transcript_path: Path) -> tuple[str, int]:
-    """Read JSONL transcript and extract last ~N conversation turns as markdown."""
-    turns: list[str] = []
-
-    with open(transcript_path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                entry = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-
-            # Handle three transcript formats:
-            # 1. Claude Code CLI: {"role": "user", "content": [...]}
-            # 2. Claude Code VS Code: {"message": {"role": "user", "content": [...]}}
-            # 3. Codex: {"type": "response_item", "payload": {"role": "user", "content": [...]}}
-            payload = entry.get("payload", {})
-            msg = entry.get("message", payload if isinstance(payload, dict) else {})
-            if isinstance(msg, dict):
-                role = msg.get("role", "")
-                content = msg.get("content", "")
-            else:
-                role = entry.get("role", "")
-                content = entry.get("content", "")
-
-            if role not in ("user", "assistant"):
-                continue
-
-            if isinstance(content, list):
-                text_parts = []
-                for block in content:
-                    if isinstance(block, dict):
-                        # Claude uses "text", Codex uses "input_text" and "output_text"
-                        text = (
-                            block.get("text", "")
-                            or block.get("input_text", "")
-                            or block.get("output_text", "")
-                        )
-                        if text:
-                            text_parts.append(text)
-                    elif isinstance(block, str):
-                        text_parts.append(block)
-                content = "\n".join(text_parts)
-
-            if isinstance(content, str) and content.strip():
-                label = "User" if role == "user" else "Assistant"
-                turns.append(f"**{label}:** {content.strip()}\n")
-
-    recent = turns[-MAX_TURNS:]
-    context = "\n".join(recent)
-
-    if len(context) > MAX_CONTEXT_CHARS:
-        context = context[-MAX_CONTEXT_CHARS:]
-        boundary = context.find("\n**")
-        if boundary > 0:
-            context = context[boundary + 1:]
-
-    return context, len(recent)
 
 
 def main() -> None:

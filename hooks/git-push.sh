@@ -4,8 +4,11 @@
 # Quietly commits any changes and pushes to origin.
 # Exits 0 silently in any failure case — never blocks the session.
 #
-# Claude only. Codex caps SessionEnd hooks at 3 seconds, too short for a
-# network push, so Codex users run /sync (by hand or as a scheduled task).
+# Claude only as a hook. Codex caps SessionEnd hooks at 3 seconds, too short for
+# a network push, so Codex users run /sync (by hand or as a scheduled task).
+# The background capture also runs it once the wiki compile finishes
+# (`compile.py --sync`), on either harness, because the capture finishes after
+# the session-end push has already happened.
 #
 # Skipped if not a git repo. If origin missing: commits locally only.
 # If push auth fails: logged (commit still succeeds).
