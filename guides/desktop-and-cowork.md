@@ -92,6 +92,18 @@ nightly sync task runs.
 instead upload `arc-brain` once for everyone: zip the `arc-brain` folder and add it
 under Organization settings > Plugins & skills. See the checklist in `SHARING.md`.
 
+## Pull in meetings and docs on a schedule
+
+Connectors you add in the desktop app (Granola, Google Drive, Fireflies and others)
+are available in local Code tab sessions. `/ingest-sources` uses them to bring new
+meeting notes and documents into the wiki. To run it every day, create a second local
+task the same way as the nightly sync: "Create a local scheduled task named
+arc-ingest-sources that runs /ingest-sources in this folder every weekday at 5:30pm."
+Set it to **Accept edits** with **Worktree** off, and click **Run now** once to allow
+its tools. The 6pm nightly sync then pushes the new notes. Cowork can run the same
+skill as a scheduled task on your connected ARC folder. See
+`guides/ingest-sources.md` for both.
+
 ## Codex and other tools
 
 Nothing here changes Codex: it runs ARC's hooks from `.codex/hooks.json` (context at
@@ -108,5 +120,9 @@ start, capture at compaction and session end) and uses `/sync` to push.
 - Cowork folders, account skills, and instructions:
   <https://claude.com/docs/cowork/overview>
 - Cowork network access and `git push`: <https://claude.com/docs/cowork/guide/network-access>
+- Cowork scheduled tasks (connectors, folders, Require this computer):
+  <https://claude.com/docs/cowork/scheduled-tasks>
+- claude.ai connectors in Claude Code sessions:
+  <https://code.claude.com/docs/en/mcp#use-mcp-servers-from-claude-ai>
 - Uploading a skill: <https://claude.com/docs/skills/how-to>
 - Skills in Claude Code, Cowork, and claude.ai: <https://code.claude.com/docs/en/skills>

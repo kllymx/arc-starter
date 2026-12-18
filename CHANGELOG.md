@@ -7,6 +7,40 @@ the safe-update contract.
 
 ---
 
+## [2026-12-18] Bring in meeting notes and docs from your tools
+
+Fills the wiki from the tools teams already use, so nobody has to paste notes in.
+
+### Added
+
+- **`/ingest-sources`** ("pull in my meetings"): reads new meeting notes and documents
+  through the person's own MCP connectors (Granola, Google Meet notes and Google Drive,
+  Fireflies, Otter, Fathom, and optionally Slack and Gmail digests) and files them as
+  dated meeting notes (participants, decisions, action items) and document summaries
+  with a source link, linked to existing people and company articles. The first run
+  asks once what to watch and saves it in `context/sources.md`
+  (`private/context/sources.md` in company mode). It only reads.
+- **`scripts/ingest_sources.py`** (stdlib only): fetch windows since the last run,
+  dedupe by source ID with a content hash (so edited notes come back as updates),
+  collision-free file names, the privacy tier, credential redaction, and parsers for
+  Granola's `get_meetings` and Google Drive's `search_files` and `read_file_content`
+  responses. Its state lives in the local-only `private/sources/state.json`.
+- **Company mode:** raw copies, notes and the per-person config all land in
+  `private/` first, and `/promote` shares them.
+- **Scheduling:** a ready-made local scheduled task for the desktop app's Code tab
+  (weekdays at 5:30pm, before the nightly sync), plus Cowork and Codex versions, in
+  `guides/ingest-sources.md`.
+- **Codex skill** `.codex/skills/ingest-sources/`, the guide, and
+  `scripts/test_ingest_sources.py`, with recorded Granola and Drive sample responses
+  in `scripts/fixtures/ingest_sources/`. The smoke test runs it.
+
+### Changed
+
+- Wiki notes can have `type: meeting` or `type: source` (`CLAUDE.md` and `AGENTS.md`).
+- `/ingest` skips `imports/sources/`, which `/ingest-sources` tracks itself.
+
+---
+
 ## [2026-12-18] Is ARC healthy? `/doctor` and a session-start notice
 
 Capture once failed silently for six months (a retired model ID) and nobody noticed.

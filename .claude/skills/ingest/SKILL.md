@@ -19,6 +19,8 @@ Read:
 
 Check `imports/` for documents to process. If the founder specified a particular document, process that one. If they said "ingest everything" or "process new imports," check which files haven't been processed yet (cross-reference with `wiki/log.md`).
 
+Skip `imports/sources/` (and `private/imports/sources/`): those are copies that `/ingest-sources` brought in from connected tools, and it tracks and files them itself.
+
 If `imports/` is empty:
 
 > "There's nothing in the imports folder yet. Drop any document there — pitch decks, articles, meeting notes, competitor research, anything — and tell me to ingest it."

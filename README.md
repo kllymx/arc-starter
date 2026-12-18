@@ -149,6 +149,8 @@ Just talk to it. A few things you can ask for by name (or in plain language):
 - **"Give me a quick win"** — it does one useful thing immediately.
 - Ask questions about your business and get answers grounded in your wiki.
 - **"Ingest this"** after dropping a document in `imports/`.
+- **"Pull in my meetings"** to bring notes and docs in from Granola, Google Drive and
+  other connected tools (`guides/ingest-sources.md`).
 - **"What should I automate?"** to brainstorm leverage.
 - **"Audit my tasks"** for a systematic inventory.
 - **"Explore this idea"** to research and spec something.
@@ -173,6 +175,7 @@ version. ARC understands both.
 | `/audit` | "audit my tasks" | Finds what to automate first |
 | `/explore` | "explore this idea" | Researches and specs an idea |
 | `/ingest` | "ingest this" | Turns a document into wiki notes |
+| `/ingest-sources` | "pull in my meetings" | Brings new meeting notes and docs in from Granola, Google Drive and other connected tools |
 
 **Keeping the wiki healthy**
 
@@ -275,6 +278,7 @@ arc-starter/
 - **context-hygiene.md** / **wiki-retrieval.md** — Keeping it lean and finding things
 - **troubleshooting.md** / **next-steps.md** — When you're stuck or ready for more
 - **desktop-and-cowork.md**: Using ARC from the Claude desktop app (Code tab and Cowork)
+- **ingest-sources.md**: Bringing in meeting notes and docs from Granola, Drive and other tools
 - **update-prompt.md**: How framework updates work, step by step
 
 And [`SHARING.md`](SHARING.md) for everything about running ARC as a shared company
