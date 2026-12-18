@@ -385,8 +385,20 @@ def test_new_scripts_importable() -> None:
         "scripts.github_status",
         "scripts.config_get",
         "scripts.starter_update",
+        "scripts.ingest_sources",
     ):
         importlib.import_module(mod)
+
+
+def test_ingest_sources() -> None:
+    """/ingest-sources (2026-12-18) ships as a Claude and a Codex skill, and its
+    helper passes its own tests: dedupe, privacy tier, redaction, and a dry run
+    against recorded Granola and Google Drive responses."""
+    for root in (".claude", ".codex"):
+        assert (PROJECT_ROOT / root / "skills" / "ingest-sources" / "SKILL.md").exists(), (
+            f"/ingest-sources missing its {root} skill"
+        )
+    run_command(sys.executable, "scripts/test_ingest_sources.py")
 
 
 def main() -> None:
@@ -405,6 +417,7 @@ def main() -> None:
         test_document_types_sync_intact,
         test_skills_have_valid_frontmatter,
         test_new_scripts_importable,
+        test_ingest_sources,
     ]
 
     for test in tests:

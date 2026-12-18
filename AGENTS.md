@@ -63,7 +63,7 @@ Every wiki article uses this structure:
 ```markdown
 ---
 title: [Article Name]
-type: concept | entity | connection | exploration | qa
+type: concept | entity | connection | exploration | qa | meeting | source
 created: [YYYY-MM-DD]
 updated: [YYYY-MM-DD]
 source: setup | conversation | import | exploration | web-research
@@ -184,6 +184,7 @@ Each one is a skill in `.claude/skills/<name>/SKILL.md` (and `.codex/skills/` fo
 | `/audit` | "audit my tasks", "task inventory", "what am I spending time on" | Structured task inventory across business areas. Results get indexed in wiki. |
 | `/explore` | "explore this idea", "research this", "how would I build" | Research and spec an idea. New knowledge enters the wiki. |
 | `/ingest` | "ingest this", "process this document", "add this to the wiki" | Process a document from `imports/` into wiki articles. |
+| `/ingest-sources` | "pull in my meetings", "bring in my docs", "sync my sources" | Fetch new meeting notes and documents from connected tools (Granola, Google Drive, Fireflies, Otter, Fathom, optionally Slack and Gmail) and file them as dated meeting notes and doc summaries. Read only, deduped, private-first in company mode. |
 | `/lint` | "health check", "check the wiki", "find gaps" | Wiki health check — contradictions, orphans, stale content, gaps. |
 | `/consolidate` | "consolidate the wiki", "merge duplicates", "clean up knowledge" | Three-phase wiki cleanup pipeline. Drafts proposed merges, edits, prunes for your review before applying. |
 | `/sync` | "push my changes", "sync to github", "save to github" | Pull, commit, and push ARC changes to your own repo. Runs automatically at session end in Claude Code (terminal, IDE, desktop Code tab); manual on Codex and Cowork. |

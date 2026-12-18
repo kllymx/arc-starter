@@ -1,0 +1,87 @@
+{
+  "files": [
+    {
+      "id": "1QmZ8xKc3vR7tYp2Lw9NdA4sFh6Gj0BeUo5Ii1Xz",
+      "title": "Q1 operating plan",
+      "parentId": "0AbCdEfGhIjKlMnOpQ",
+      "mimeType": "application/vnd.google-apps.document",
+      "viewUrl": "https://docs.google.com/document/d/1QmZ8xKc3vR7tYp2Lw9NdA4sFh6Gj0BeUo5Ii1Xz/edit?usp=drivesdk",
+      "createdTime": "2026-12-01T15:02:11.000Z",
+      "modifiedTime": "2026-12-16T21:40:03.120Z",
+      "owner": "avery@northwind.example",
+      "ownerName": "Avery Chen",
+      "lastModifyingUserName": "Jordan Patel",
+      "etag": "\"MTc2NjAyMTYwMzEyMA\"",
+      "trashed": false,
+      "starred": false,
+      "readOnly": false
+    },
+    {
+      "id": "1Wn4Tb7Yc0Ud3Ve6Wf9Xg2Yh5Zi8Aj1Bk4Cl7Dm",
+      "title": "Weekly pipeline review - 2026/12/15 10:00 EST - Notes by Gemini",
+      "parentId": "1GoogleMeetSubfolderId",
+      "mimeType": "application/vnd.google-apps.document",
+      "viewUrl": "https://docs.google.com/document/d/1Wn4Tb7Yc0Ud3Ve6Wf9Xg2Yh5Zi8Aj1Bk4Cl7Dm/edit?usp=drivesdk",
+      "createdTime": "2026-12-15T15:31:44.000Z",
+      "modifiedTime": "2026-12-15T15:31:58.000Z",
+      "owner": "avery@northwind.example",
+      "trashed": false
+    },
+    {
+      "id": "1FolderIdForBoardMaterials",
+      "title": "Board materials",
+      "mimeType": "application/vnd.google-apps.folder",
+      "viewUrl": "https://drive.google.com/drive/folders/1FolderIdForBoardMaterials",
+      "modifiedTime": "2026-12-10T12:00:00.000Z",
+      "owner": "avery@northwind.example",
+      "trashed": false
+    },
+    {
+      "id": "1PasswordsDocIdShouldNeverBeIngested",
+      "title": "Team passwords and API keys",
+      "mimeType": "application/vnd.google-apps.spreadsheet",
+      "viewUrl": "https://docs.google.com/spreadsheets/d/1PasswordsDocIdShouldNeverBeIngested/edit",
+      "modifiedTime": "2026-12-12T09:00:00.000Z",
+      "owner": "avery@northwind.example",
+      "trashed": false
+    },
+    {
+      "id": "1PdfNotReadYet",
+      "title": "Customer contract.pdf",
+      "mimeType": "application/pdf",
+      "fileExtension": "pdf",
+      "viewUrl": "https://drive.google.com/file/d/1PdfNotReadYet/view",
+      "modifiedTime": "2026-12-14T09:00:00.000Z",
+      "owner": "avery@northwind.example",
+      "trashed": false
+    },
+    {
+      "id": "1WhiteboardPhoto",
+      "title": "Whiteboard.heic",
+      "mimeType": "image/heic",
+      "viewUrl": "https://drive.google.com/file/d/1WhiteboardPhoto/view",
+      "modifiedTime": "2026-12-14T11:00:00.000Z",
+      "owner": "avery@northwind.example",
+      "trashed": false
+    }
+  ],
+  "nextPageToken": "",
+  "contents": {
+    "1QmZ8xKc3vR7tYp2Lw9NdA4sFh6Gj0BeUo5Ii1Xz": {
+      "title": "Q1 operating plan",
+      "viewUrl": "https://docs.google.com/document/d/1QmZ8xKc3vR7tYp2Lw9NdA4sFh6Gj0BeUo5Ii1Xz/edit?usp=drivesdk",
+      "fileContent": "# Q1 operating plan\n\n## Goals\n\n- Close five pilot customers.\n- Hire a founding engineer.\n- Keep monthly burn under plan.\n\n## Risks\n\n- Security reviews slow down enterprise deals.\n\nAPI_KEY=sk-proj-AbCdEfGhIjKlMnOpQrStUvWxYz0123456789 (remove before sharing)\n"
+    },
+    "1Wn4Tb7Yc0Ud3Ve6Wf9Xg2Yh5Zi8Aj1Bk4Cl7Dm": {
+      "title": "Weekly pipeline review - 2026/12/15 10:00 EST - Notes by Gemini",
+      "viewUrl": "https://docs.google.com/document/d/1Wn4Tb7Yc0Ud3Ve6Wf9Xg2Yh5Zi8Aj1Bk4Cl7Dm/edit?usp=drivesdk",
+      "fileContent": "Invited: Avery Chen, Jordan Patel, Sam Rivera\n\n## Summary\n\nThe team reviewed the pipeline and agreed to keep pilot pricing through Q1.\n\n## Next steps\n\n- Jordan Patel will send the security questionnaire.\n"
+    },
+    "1WhiteboardPhoto": {
+      "title": "Whiteboard.heic",
+      "viewUrl": "https://drive.google.com/file/d/1WhiteboardPhoto/view",
+      "fileContent": "",
+      "textFormattingNotSupported": true
+    }
+  }
+}
