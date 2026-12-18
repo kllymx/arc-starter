@@ -385,6 +385,9 @@ def test_new_scripts_importable() -> None:
         "scripts.github_status",
         "scripts.config_get",
         "scripts.starter_update",
+        "scripts.transcript",
+        "scripts.health",
+        "scripts.doctor",
         "scripts.ingest_sources",
     ):
         importlib.import_module(mod)

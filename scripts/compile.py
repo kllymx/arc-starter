@@ -7,7 +7,8 @@ Uses the Claude Agent SDK with full file tools so the agent can directly
 read existing articles, create new ones, edit, and update the index.
 
 Can be triggered:
-- Automatically by flush.py after each session
+- Automatically by flush.py after each session (with --sync, which commits and
+  pushes the result through hooks/git-push.sh)
 - Manually via: uv run python scripts/compile.py
 - With flags: --all (recompile everything), --file daily/2026-04-11.md (specific file)
 """
@@ -28,7 +29,9 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from scripts import health  # noqa: E402
 from scripts.config import (  # noqa: E402
+    CLAUDE_ISOLATION_ARGS,
     daily_log_key,
     get_daily_dir,
     get_daily_dirs,
@@ -214,6 +217,7 @@ tags: [comma-separated]
 """
 
     cost = 0.0
+    failure = ""
     logging.info("Compiling %s...", log_path.name)
 
     try:
@@ -225,6 +229,7 @@ tags: [comma-separated]
                 allowed_tools=["Read", "Write", "Edit", "Glob", "Grep"],
                 permission_mode="acceptEdits",
                 max_turns=30,
+                extra_args=dict(CLAUDE_ISOLATION_ARGS),
             ),
         ):
             if isinstance(message, AssistantMessage):
@@ -234,9 +239,16 @@ tags: [comma-separated]
             elif isinstance(message, ResultMessage):
                 cost = message.total_cost_usd or 0.0
                 logging.info("Compilation cost: $%.4f", cost)
+                if message.is_error:
+                    failure = str(message.result or message.subtype)[:300]
     except Exception as e:
         import traceback
         logging.error("Compile error: %s\n%s", e, traceback.format_exc())
+        health.record("compile", "error", f"{log_path.name}: {failure or e}")
+        return 0.0
+    if failure:
+        logging.error("Compile error: %s", failure)
+        health.record("compile", "error", f"{log_path.name}: {failure}")
         return 0.0
 
     # Update state
@@ -250,6 +262,7 @@ tags: [comma-separated]
     save_state(state)
 
     logging.info("Compiled %s successfully.", log_path.name)
+    health.record("compile", "ok")
     return cost
 
 
@@ -258,8 +271,49 @@ def main():
     parser.add_argument("--all", action="store_true", help="Force recompile all logs")
     parser.add_argument("--file", type=str, help="Compile a specific daily log file")
     parser.add_argument("--dry-run", action="store_true", help="Show what would be compiled")
+    parser.add_argument(
+        "--sync",
+        action="store_true",
+        help="Afterwards, commit and push through hooks/git-push.sh (used by the "
+        "background capture, which finishes after the session-end push)",
+    )
     args = parser.parse_args()
+    try:
+        run(args)
+    finally:
+        if args.sync and not args.dry_run:
+            sync_after_compile()
 
+
+def sync_after_compile() -> None:
+    """Commit and push the new daily log and wiki pages.
+
+    The session-end hook commits and pushes as the session closes, but capture
+    and compile finish later in the background, so their output would wait for
+    the next session to end. Running the same hook here keeps all of its guards
+    (never the public template, never a PUBLIC origin, company-mode branch rules,
+    no .env files)."""
+    import subprocess
+
+    hook = PROJECT_ROOT / "hooks" / "git-push.sh"
+    if not hook.exists():
+        return
+    try:
+        subprocess.run(
+            ["bash", str(hook)],
+            cwd=str(PROJECT_ROOT),
+            env={**os.environ, "CLAUDE_PROJECT_DIR": str(PROJECT_ROOT)},
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=120,
+        )
+        logging.info("Ran git-push.sh after compiling.")
+    except (OSError, subprocess.SubprocessError) as e:
+        logging.error("git-push.sh after compile failed: %s", e)
+
+
+def run(args: argparse.Namespace) -> None:
     state = load_state()
 
     # Determine which files to compile
@@ -306,6 +360,7 @@ def main():
 
     try:
         logging.info("Compiling %d daily log(s)...", len(to_compile))
+        health.record("compile", "started")
 
         total_cost = 0.0
         for i, log_path in enumerate(to_compile, 1):

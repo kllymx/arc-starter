@@ -40,6 +40,11 @@ That verifies the agent is actually reading the wiki.
 
 ## Automated Knowledge Capture Isn't Working
 
+Start by saying **"check ARC"** (`/doctor`, or `uv run python scripts/doctor.py`). It
+reports whether the hooks are installed and trusted, when capture and compile last
+worked, whether the capture model answers, and what to fix. ARC also adds a short
+"ARC health" note at session start when capture or compile has failed recently.
+
 ARC should install automated capture during first setup. If it didn't work:
 
 1. **Check if `.venv` exists** in the project root. If not, dependencies weren't installed.
@@ -56,6 +61,10 @@ If you're running ARC scripts manually for debugging and need to force the backe
 Session capture uses the `sonnet` model alias (the newest Sonnet) on Claude and `gpt-6-luna` on Codex. Older copies pinned `claude-sonnet-4-20250514`, which retired on June 15, 2026, so capture silently stopped; `/update-starter` fixes it. To choose a different model, set `ARC_CLAUDE_MODEL` or `ARC_OPENAI_MODEL`.
 
 Codex skips new or changed hooks until you trust them. If capture stopped on Codex after an update, open `/hooks` in Codex and trust the ARC hooks.
+
+On Codex, the OpenAI capture path needs `OPENAI_API_KEY` set in the environment Codex starts from. Without it, capture falls back to the Claude Agent SDK, which needs a Claude login on the same computer.
+
+Capture reads only what you and the agent said. If an older daily log repeats your global instructions, tool settings, or MCP server names, that came from a bug fixed on 2026-12-18 (recent Claude Code and Codex versions write injected instructions into the session transcript). Delete those lines.
 
 ---
 
