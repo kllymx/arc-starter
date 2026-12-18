@@ -57,6 +57,10 @@ Session capture uses the `sonnet` model alias (the newest Sonnet) on Claude and 
 
 Codex skips new or changed hooks until you trust them. If capture stopped on Codex after an update, open `/hooks` in Codex and trust the ARC hooks.
 
+On Codex, the OpenAI capture path needs `OPENAI_API_KEY` set in the environment Codex starts from. Without it, capture falls back to the Claude Agent SDK, which needs a Claude login on the same computer.
+
+Capture reads only what you and the agent said. If an older daily log repeats your global instructions, tool settings, or MCP server names, that came from a bug fixed on 2026-12-18 (recent Claude Code and Codex versions write injected instructions into the session transcript). Delete those lines.
+
 ---
 
 ## Sync Isn't Happening (or It Says "origin Is the Template")

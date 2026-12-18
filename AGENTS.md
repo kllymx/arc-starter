@@ -211,7 +211,7 @@ Never flip `Mode` by hand — run `/upgrade-to-company`, which also handles the 
 
 **Multiplayer sync (company mode).** Several people work in their own clones at once, so nobody pushes straight to `main`:
 
-- Each person works on a personal branch `arc/<slug>` (`<slug>` from `git config user.email`). The SessionEnd auto-push commits and pushes that branch; in company mode it refuses to push `main` (protects the shared base). On Codex (its SessionEnd hook is capped at 3 seconds, too short for a push) and in Cowork, the user runs `/sync` or a nightly sync task does.
+- Each person works on a personal branch `arc/<slug>` (`<slug>` from `git config user.email`). The SessionEnd auto-push commits and pushes that branch; in company mode it refuses to push `main` (protects the shared base). On Codex (its SessionEnd hook is capped at 3 seconds, too short for a push) and in Cowork, the user runs `/sync` or a nightly sync task does. On Codex a session whose capture saves something is also pushed, by the background compile when it finishes (`compile.py --sync`).
 - The SessionStart pull hook only **fetches** `origin/main` in company mode (a silent rebase could leave the repo mid-conflict). The integrate happens in `/sync`.
 - At session start the agent receives a **sync reminder** (from `scripts/sync_status.py`) when there are unsynced commits or an open PR — surface it: offer to `/sync`, or to merge near end of day. Be proactive about this; it's how the shared brain stays current.
 - `/sync` in company mode: ensure personal branch → commit → `git rebase origin/main` → `/reconcile` on conflicts → push branch → open/update a PR into `main`. Never auto-merge; merge only on explicit confirmation.
@@ -327,7 +327,9 @@ tab, at session end or in the nightly sync task. See `guides/desktop-and-cowork.
 - `Stop` fires after every turn, so ARC deliberately does NOT use it.
 
 On Codex, capture is therefore automatic, but pushing is not: the founder runs
-`/sync`. Because `SessionEnd` only fires when the session really ends, `/reflect`
+`/sync`. The one exception is the background compile that follows a capture: it
+commits and pushes when it finishes (`compile.py --sync`, on both harnesses),
+because capture finishes after the session has ended. Because `SessionEnd` only fires when the session really ends, `/reflect`
 is still the quick way to capture the latest stretch while a Codex conversation
 stays open.
 

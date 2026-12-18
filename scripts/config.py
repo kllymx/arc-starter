@@ -63,6 +63,14 @@ MIN_TURNS_FOR_FLUSH = 3  # Minimum conversation turns before flushing
 CLAUDE_MODEL = os.environ.get("ARC_CLAUDE_MODEL", "sonnet")
 OPENAI_MODEL = os.environ.get("ARC_OPENAI_MODEL", "gpt-6-luna")
 
+# Extra CLI flags for ARC's background Claude calls (capture and compile).
+# Safe mode starts Claude Code without the person's own customizations
+# (CLAUDE.md files, hooks, plugins, skills, MCP servers) while their login and
+# model settings work as usual. Without it, the SDK loads every settings source:
+# a capture summary then sees the person's global instructions and can copy
+# them into the daily log, and ARC's own hooks fire inside the background call.
+CLAUDE_ISOLATION_ARGS: dict[str, str | None] = {"safe-mode": None}
+
 # The public arc-starter template. Most copies start as a clone of it, so
 # `origin` may point here until the founder adds their own remote. Framework
 # updates come FROM the template (/update-starter); nothing is ever pushed TO it.
@@ -348,23 +356,43 @@ async def llm_summarize(text: str, system_prompt: str) -> str:
 async def _claude_summarize(text: str, system_prompt: str, model: str) -> str:
     """Summarize using Claude Agent SDK."""
     import tempfile
-    from claude_agent_sdk import query, ClaudeAgentOptions
+    from claude_agent_sdk import (
+        AssistantMessage,
+        ClaudeAgentOptions,
+        ResultMessage,
+        TextBlock,
+        query,
+    )
 
-    messages = []
-    async for msg in query(
-        prompt=f"{system_prompt}\n\n---\n\n{text}",
-        options=ClaudeAgentOptions(
-            model=model,
-            allowed_tools=[],
-            max_turns=1,
-            permission_mode="acceptEdits",
-            cwd=tempfile.gettempdir(),
-        ),
-    ):
-        if hasattr(msg, "content"):
-            for block in (msg.content if isinstance(msg.content, list) else [msg.content]):
-                if hasattr(block, "text"):
-                    messages.append(block.text)
+    messages: list[str] = []
+    error = ""
+    try:
+        async for msg in query(
+            prompt=f"{system_prompt}\n\n---\n\n{text}",
+            options=ClaudeAgentOptions(
+                model=model,
+                tools=[],
+                max_turns=1,
+                cwd=tempfile.gettempdir(),
+                extra_args=dict(CLAUDE_ISOLATION_ARGS),
+            ),
+        ):
+            if isinstance(msg, AssistantMessage):
+                texts = [b.text for b in msg.content if isinstance(b, TextBlock)]
+                # A failed call (expired login, retired model) comes back as an
+                # assistant message carrying an error. It must fail the capture,
+                # never be saved as a summary.
+                if getattr(msg, "error", None):
+                    error = error or f"{msg.error}: {' '.join(texts)[:300]}"
+                    continue
+                messages.extend(texts)
+            elif isinstance(msg, ResultMessage) and msg.is_error:
+                error = error or str(msg.result or msg.subtype)[:300]
+    except Exception:
+        if not error:
+            raise
+    if error:
+        raise RuntimeError(error)
     return "\n".join(messages)
 
 

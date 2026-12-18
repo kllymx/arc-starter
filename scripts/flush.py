@@ -205,7 +205,7 @@ def maybe_trigger_compilation(trigger: str = "manual") -> None:
 
     logging.info("End-of-day compilation triggered (after %d:00)", COMPILE_AFTER_HOUR)
 
-    cmd = ["uv", "run", "--directory", str(ROOT), "python", str(compile_script)]
+    cmd = ["uv", "run", "--directory", str(ROOT), "python", str(compile_script), "--sync"]
 
     kwargs: dict = {}
     if sys.platform == "win32":
