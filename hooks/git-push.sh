@@ -4,8 +4,8 @@
 # Quietly commits any changes and pushes to origin.
 # Exits 0 silently in any failure case — never blocks the session.
 #
-# Claude only. Codex's Stop fires per-turn so auto-push there would
-# commit after every message. Codex users invoke /sync manually.
+# Claude only. Codex caps SessionEnd hooks at 3 seconds, too short for a
+# network push, so Codex users run /sync (by hand or as a scheduled task).
 #
 # Skipped if not a git repo. If origin missing: commits locally only.
 # If push auth fails: logged (commit still succeeds).
@@ -15,6 +15,10 @@
 # to an origin it can't confirm is private. Never commits .env files.
 
 set +e
+
+# Hooks have no terminal: fail fast instead of waiting on a credential prompt
+# until the hook times out.
+export GIT_TERMINAL_PROMPT=0
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
 PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$(dirname "$SCRIPT_DIR")}"

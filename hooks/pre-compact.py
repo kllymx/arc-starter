@@ -31,7 +31,7 @@ if os.environ.get("ARC_HOOK_INVOKED"):
 
 # NOTE: Codex now supports PreCompact (openai/codex#17148), so this hook runs
 # on Codex too. No harness skip here — the recursion guard above is the only
-# gate. (session-end.py still skips Codex because Codex has no SessionEnd.)
+# gate. (session-end.py runs on both harnesses too, gated on SessionEnd payloads.)
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = ROOT / "scripts"

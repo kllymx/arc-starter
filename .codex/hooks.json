@@ -6,15 +6,20 @@
         "hooks": [
           {
             "type": "command",
-            "command": "CODEX_CLI=1 bash hooks/session-start.sh",
-            "timeout": 15,
-            "statusMessage": "Loading ARC wiki context..."
-          },
+            "command": "ARC_ROOT=\"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\"; CODEX_CLI=1 bash \"$ARC_ROOT/hooks/git-pull.sh\"; CODEX_CLI=1 bash \"$ARC_ROOT/hooks/session-start.sh\"",
+            "timeout": 45,
+            "statusMessage": "Syncing and loading ARC context"
+          }
+        ]
+      },
+      {
+        "matcher": "clear|compact",
+        "hooks": [
           {
             "type": "command",
-            "command": "CODEX_CLI=1 bash hooks/git-pull.sh",
-            "timeout": 30,
-            "statusMessage": "Pulling latest from GitHub..."
+            "command": "CODEX_CLI=1 bash \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/hooks/session-start.sh\"",
+            "timeout": 15,
+            "statusMessage": "Loading ARC context"
           }
         ]
       }
@@ -25,9 +30,20 @@
         "hooks": [
           {
             "type": "command",
-            "command": "CODEX_CLI=1 bash hooks/pre-compact-wrapper.sh",
+            "command": "CODEX_CLI=1 bash \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/hooks/pre-compact-wrapper.sh\"",
             "timeout": 10,
-            "statusMessage": "Capturing context before compaction..."
+            "statusMessage": "Capturing context before compaction"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "CODEX_CLI=1 bash \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/hooks/session-end-wrapper.sh\"",
+            "timeout": 3
           }
         ]
       }

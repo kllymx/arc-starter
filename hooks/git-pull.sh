@@ -18,6 +18,10 @@
 
 set +e
 
+# Hooks have no terminal: fail fast instead of waiting on a credential prompt
+# until the hook times out.
+export GIT_TERMINAL_PROMPT=0
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
 PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$(dirname "$SCRIPT_DIR")}"
 cd "$PROJECT_DIR" 2>/dev/null || exit 0

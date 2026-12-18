@@ -1,18 +1,26 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "",
+        "matcher": "startup|resume",
         "hooks": [
           {
             "type": "command",
-            "command": "CLAUDE_CODE=1 bash hooks/session-start.sh",
-            "timeout": 15
-          },
+            "command": "CLAUDE_CODE=1 bash \"${CLAUDE_PROJECT_DIR}\"/hooks/git-pull.sh; CLAUDE_CODE=1 bash \"${CLAUDE_PROJECT_DIR}\"/hooks/session-start.sh",
+            "timeout": 45,
+            "statusMessage": "Syncing and loading ARC context"
+          }
+        ]
+      },
+      {
+        "matcher": "clear|compact",
+        "hooks": [
           {
             "type": "command",
-            "command": "CLAUDE_CODE=1 bash hooks/git-pull.sh",
-            "timeout": 30
+            "command": "CLAUDE_CODE=1 bash \"${CLAUDE_PROJECT_DIR}\"/hooks/session-start.sh",
+            "timeout": 15,
+            "statusMessage": "Loading ARC context"
           }
         ]
       }
@@ -23,8 +31,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "CLAUDE_CODE=1 bash hooks/pre-compact-wrapper.sh",
-            "timeout": 10
+            "command": "CLAUDE_CODE=1 bash \"${CLAUDE_PROJECT_DIR}\"/hooks/pre-compact-wrapper.sh",
+            "timeout": 10,
+            "statusMessage": "Capturing context before compaction"
           }
         ]
       }
@@ -35,12 +44,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "CLAUDE_CODE=1 bash hooks/session-end-wrapper.sh",
+            "command": "CLAUDE_CODE=1 bash \"${CLAUDE_PROJECT_DIR}\"/hooks/session-end-wrapper.sh",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "CLAUDE_CODE=1 bash hooks/git-push.sh",
+            "command": "CLAUDE_CODE=1 bash \"${CLAUDE_PROJECT_DIR}\"/hooks/git-push.sh",
             "timeout": 30
           }
         ]
