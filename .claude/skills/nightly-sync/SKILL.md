@@ -29,20 +29,21 @@ that would need a decision is a stop, reported at the end.
    model access in this session), note the error and continue to step 3.
 3. **Sync.** Follow the `sync` skill with its **Unattended runs** rules:
    - Mode and strategy come from `python3 scripts/config_get.py mode` and `sync`.
-   - Company + `pr`: commit on `arc/<slug>`, rebase onto `origin/main`, check the repo is
-     not PUBLIC, push the branch, and open a PR if none exists. Never merge.
+   - Company + `pr`: commit on `arc/<slug>`, check the repo is not PUBLIC, push the
+     branch as it is (no rebase unattended), and open a PR if none exists. Never merge.
    - Company + `direct`: commit on `main`, rebase onto `origin/main`, check visibility,
      push `main`.
    - Personal: commit, `git pull --rebase --autostash origin <branch>`, check
      visibility, `git push origin <branch>`.
    - Any rebase conflict: `git rebase --abort`, keep the local commit, skip the push.
+   - A rejected push: keep the local commit and report it. Never retry with force.
 4. **Report** in a few lines: logs compiled, files committed, where it was pushed, the
    PR link if there is one, and anything that stopped the run (with the one command or
    skill the founder should run next, usually `/sync` or `/reconcile`).
 
 ## Never
 
-- Merge a pull request, push with `--force`, or delete a branch.
+- Merge a pull request, force-push (`--force` or `--force-with-lease`), or delete a branch.
 - Push to `upstream` or the template, or push a repo that reports `PUBLIC`.
 - Run `/reconcile`, `git reset --hard`, `git clean`, or `git stash pop`.
 - Commit anything under `private/` or any `.env` file (both are gitignored; check

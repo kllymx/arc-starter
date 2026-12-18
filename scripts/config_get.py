@@ -43,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if len(args) > 1 and is_template_url(args[1]) else 1
     else:
         print("usage: config_get.py mode|sync|branch|is-template <url>", file=sys.stderr)
-        return 1
+        return 2
     return 0
 
 

@@ -316,6 +316,22 @@ def test_git_pull_skips_template_origin() -> None:
         assert_true("template" in _log(ws), "skip is logged")
 
 
+def test_template_guard_survives_an_older_config_get() -> None:
+    """Mid-update a copy can run new hooks against an older scripts/config_get.py
+    that doesn't know `is-template`; the hooks must still recognise the template."""
+    with tempfile.TemporaryDirectory() as tmp:
+        ws = make_workspace(Path(tmp))
+        (ws / "scripts" / "config_get.py").write_text(
+            "import sys\nprint('usage: config_get.py mode|sync|branch', file=sys.stderr)\n"
+            "raise SystemExit(1)\n"
+        )
+        git(ws, "remote", "add", "origin", TEMPLATE_URL)
+        head = git(ws, "rev-parse", "HEAD").stdout.strip()
+        run(["bash", "hooks/git-pull.sh"], ws)
+        assert_equal(git(ws, "rev-parse", "HEAD").stdout.strip(), head, "no pull from template")
+        assert_true("template" in _log(ws), "skip is logged")
+
+
 def test_git_pull_rebases_and_aborts_conflicts() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -530,6 +546,7 @@ def main() -> int:
         test_snapshot_main_drops_personal_history,
         test_snapshot_main_refuses_secrets_and_rolls_back,
         test_git_pull_skips_template_origin,
+        test_template_guard_survives_an_older_config_get,
         test_git_pull_rebases_and_aborts_conflicts,
         test_git_push_never_pushes_template,
         test_git_push_visibility_and_secrets,

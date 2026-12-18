@@ -37,14 +37,11 @@ LOG_DIR="$PROJECT_DIR/.claude"
 mkdir -p "$LOG_DIR" 2>/dev/null
 LOG="$LOG_DIR/last-sync.log"
 
-# True if the URL is the public arc-starter template. Python config is the
-# single source of truth; grep is the fallback when python3 can't run.
+# True if the URL is the public arc-starter template: the Python config says
+# so (it honors ARC_TEMPLATE_REPO), or the URL is the canonical template. Either
+# one is enough, so a missing python3 or an older config_get.py fails safe.
 arc_is_template() {
-  python3 "$PROJECT_DIR/scripts/config_get.py" is-template "$1" >/dev/null 2>&1
-  case "$?" in
-    0) return 0 ;;
-    1) return 1 ;;
-  esac
+  python3 "$PROJECT_DIR/scripts/config_get.py" is-template "$1" >/dev/null 2>&1 && return 0
   printf '%s' "$1" | grep -qiE 'github\.com[:/]+kllymx/arc-starter(\.git)?/*$'
 }
 
