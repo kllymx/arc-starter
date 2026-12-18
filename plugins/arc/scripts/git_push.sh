@@ -112,7 +112,7 @@ if [ "$COMPANY" -eq 1 ] && [ "$STRATEGY" = "pr" ] \
    && { [ "$CUR_BRANCH" = "main" ] || [ "$CUR_BRANCH" = "master" ]; }; then
   # Protect shared main: commit locally, do NOT push. The SessionStart
   # reminder + /sync move these commits onto the personal branch + open a PR.
-  echo "[company-mode] On $CUR_BRANCH (pr strategy): committed locally, not pushed (protecting shared $CUR_BRANCH). Run /sync." >>"$LOG" 2>&1
+  echo "[company-mode] On $CUR_BRANCH (pr strategy): committed locally, not pushed (protecting shared $CUR_BRANCH). Run /arc:sync." >>"$LOG" 2>&1
   exit 0
 fi
 
@@ -124,7 +124,7 @@ fi
 # ahead of origin/main and prompts /sync), so a failed push is recoverable.
 if [ -z "$CUR_BRANCH" ]; then
   # Detached HEAD: don't guess a branch. Commit stays local; /sync sorts it out.
-  echo "[arc] detached HEAD — committed locally, not pushing. Run /sync once on a branch." >>"$LOG" 2>&1
+  echo "[arc] detached HEAD — committed locally, not pushing. Run /arc:sync once on a branch." >>"$LOG" 2>&1
   exit 0
 fi
 
@@ -132,7 +132,7 @@ ORIGIN_URL="$(git remote get-url origin 2>/dev/null)"
 if [ -n "$ORIGIN_URL" ] && arc_is_template "$ORIGIN_URL"; then
   # A copy cloned from the template: origin is the public starter kit. Pushing
   # there would publish the brain (or fail for anyone but the template owner).
-  echo "[arc] origin is the public arc-starter template: committed locally, not pushed. Create your own private repo (see /sync) to back up." >>"$LOG" 2>&1
+  echo "[arc] origin is the public arc-starter template: committed locally, not pushed. Create your own private repo (see /arc:sync) to back up." >>"$LOG" 2>&1
   exit 0
 fi
 
@@ -147,21 +147,21 @@ if [ -n "$ORIGIN_URL" ]; then
 
     if [ "$VIS" = "PRIVATE" ] || [ "$VIS" = "INTERNAL" ]; then
       if ! git push origin "$CUR_BRANCH" >>"$LOG" 2>&1; then
-        echo "[arc] push of '$CUR_BRANCH' failed (see above). Commits are safe locally; run /sync to retry." >>"$LOG" 2>&1
+        echo "[arc] push of '$CUR_BRANCH' failed (see above). Commits are safe locally; run /arc:sync to retry." >>"$LOG" 2>&1
       fi
     elif [ "$VIS" = "PUBLIC" ]; then
       echo "[arc] origin is PUBLIC — not auto-pushing (would leak the shared brain). Use a private remote." >>"$LOG" 2>&1
     else
-      echo "[arc] could not confirm origin is private (gh missing or unavailable) — not auto-pushing to be safe. Run /sync, or install gh. Commits are safe locally." >>"$LOG" 2>&1
+      echo "[arc] could not confirm origin is private (gh missing or unavailable) — not auto-pushing to be safe. Run /arc:sync, or install gh. Commits are safe locally." >>"$LOG" 2>&1
     fi
   else
     # Personal mode: the founder owns their own remote. Push unless GitHub says
     # it is PUBLIC (a personal brain belongs in a private repo). When gh is
     # missing or can't tell, push as before.
     if [ "$(origin_visibility)" = "PUBLIC" ]; then
-      echo "[arc] origin is PUBLIC: not auto-pushing your brain. Make the repo private, then run /sync." >>"$LOG" 2>&1
+      echo "[arc] origin is PUBLIC: not auto-pushing your brain. Make the repo private, then run /arc:sync." >>"$LOG" 2>&1
     elif ! git push origin "$CUR_BRANCH" >>"$LOG" 2>&1; then
-      echo "[arc] push of '$CUR_BRANCH' failed (see above). Commits are safe locally; run /sync to retry." >>"$LOG" 2>&1
+      echo "[arc] push of '$CUR_BRANCH' failed (see above). Commits are safe locally; run /arc:sync to retry." >>"$LOG" 2>&1
     fi
   fi
 fi

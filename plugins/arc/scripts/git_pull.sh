@@ -49,7 +49,7 @@ arc_is_template() {
 }
 
 if arc_is_template "$ORIGIN_URL"; then
-  echo "--- $(date -u +%Y-%m-%dT%H:%M:%SZ) git-pull.sh: origin is the public arc-starter template; not auto-pulling (use /update-starter) ---" >>"$LOG" 2>&1
+  echo "--- $(date -u +%Y-%m-%dT%H:%M:%SZ) git-pull.sh: origin is the public arc-starter template; not auto-pulling (the plugin updates itself) ---" >>"$LOG" 2>&1
   exit 0
 fi
 
@@ -81,7 +81,7 @@ if ! git pull --rebase --autostash origin "$BRANCH" >>"$LOG" 2>&1; then
   if [ -d "$(git rev-parse --git-path rebase-merge 2>/dev/null)" ] || \
      [ -d "$(git rev-parse --git-path rebase-apply 2>/dev/null)" ]; then
     git rebase --abort >>"$LOG" 2>&1
-    echo "[arc] pull of '$BRANCH' conflicted; rebase aborted, branch left as it was. Run /sync to reconcile." >>"$LOG" 2>&1
+    echo "[arc] pull of '$BRANCH' conflicted; rebase aborted, branch left as it was. Run /arc:sync to reconcile." >>"$LOG" 2>&1
   fi
 fi
 
