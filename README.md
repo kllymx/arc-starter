@@ -282,4 +282,4 @@ brain.
 
 ---
 
-*ARC by Arcane Intelligence. Proprietary — provided to workshop participants only.*
+*ARC by [Arcane Intelligence](https://www.arcaneintelligence.io). MIT licensed.*
